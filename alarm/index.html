@@ -97,6 +97,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;margin
 <div id="app">
  <div id="top"><div id="date"></div><div id="sync"></div><button id="helpOpen">사용 안내</button></div>
  <div id="clock"><div id="ampmWrap"><span id="ampm"></span></div><div id="flip"><div class="fc" id="fH"></div><span class="sep">:</span><div class="fc" id="fM"></div><span class="sep">:</span><div class="fc" id="fS"></div></div></div>
+ <button id="updBtn" style="display:none;position:absolute;top:70px;left:50%;margin-left:-170px;width:340px;background:#e8e8e8;color:#000;border-radius:22px;padding:12px 16px;font-size:18px;z-index:2">새 버전이 있어요 · 눌러서 바꾸기</button>
  <div id="bottom"><button id="alarmBtn" class="off"><span id="alarmText">알람 꺼짐</span><small id="alarmSub">눌러서 알람 맞추기</small></button></div>
 </div>
 
@@ -349,6 +350,13 @@ $('start').onclick=function(){unlock();keepAwake();$('start').className='sheet'}
 $('ring').addEventListener('touchend',function(){if(playing&&snd.paused){tryPlay();hideBlock()}},false);
 document.addEventListener('touchend',function(){if(!playing){unlock();if(vid.paused)keepAwake()}},false);
 document.addEventListener('click',function(){if(!playing)unlock()},false);
+
+/* 새 버전 확인: 10분마다 version.txt를 보고, 다르면 버튼만 띄움(알람 울리는 중엔 안 띄움) */
+var VERSION='2026-12-13d';
+function checkVer(){xhr('GET','version.txt?t='+new Date().getTime(),null,function(t){t=(t||'').replace(/\s/g,'');
+ if(t&&t!==VERSION&&!ringing){$('updBtn').style.display='block';$('updBtn').setAttribute('data-v',t)}})}
+$('updBtn').onclick=function(){if(ringing)return;location.href=location.pathname+'?v='+encodeURIComponent(this.getAttribute('data-v')||'')+location.hash};
+setTimeout(checkVer,20000);setInterval(checkVer,600000);
 
 if(!TOPIC)setSync('이 기기에만 저장돼요. 받은 연결 주소로 열면 다른 기기와 맞춰져요.',1);
 layout();tick();setInterval(tick,500);
