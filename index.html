@@ -39,13 +39,13 @@
   <p class="lead">운동할 때, 밥할 때, 아이 공부 봐줄 때, 아침에 일어날 때 쓰려고 하나씩 만든 앱들입니다.</p>
   <p class="count">지금 <b id="n">0</b>개, 계속 늘어나는 중.</p>
   <div class="grid" id="grid"></div>
-  <footer>기록은 각자 쓰는 폰·컴퓨터에만 저장되고, 서버로 보내는 정보는 없습니다. (알람 시계만 기기끼리 알람을 맞추려고 만든 사람의 Claude 계정에 저장합니다.)</footer>
+  <footer>기록은 각자 쓰는 폰·컴퓨터에만 저장되고, 서버로 보내는 정보는 없습니다. (알람 시계만 기기끼리 알람을 맞추려고 알람 시각을 무료 중계 서비스 ntfy.sh에 올립니다.)</footer>
 </main>
 <script>
 /* ▼ 새 앱을 붙이려면 아래 목록에 한 줄(한 덩어리)만 추가하세요.
    url: 같은 저장소 안 폴더면 '/폴더이름/', 다른 저장소면 그 주소
    color: 아이콘 배경색 */
-const APPS = [
+var APPS = [
   { name:'홈트 코치', desc:'오늘 할 운동을 골라주고 음성으로 세트를 세 줍니다. 기록도 남아요.',
     icon:'🏋️', color:'#dfe9e6', url:'/hometrain/', tags:['운동','음성 안내'] },
   { name:'우리집 레시피', desc:'우리 집에서 자주 해 먹는 메뉴만 모았습니다. 메모도 붙일 수 있어요.',
@@ -53,20 +53,23 @@ const APPS = [
   { name:'Word Bee', desc:'아이 영어단어 연습. 교재 단원별로 듣고, 맞히고, 틀린 것만 다시.',
     icon:'🐝', color:'#ffe9b8', url:'/word-bee/', tags:['영어','아이용'] },
   { name:'탁상 알람 시계', desc:'안 쓰는 아이패드를 큰 시계로. 알람은 컴퓨터에서 맞추면 아이패드에 바로 반영돼요.',
-    icon:'⏰', color:'#e4e4e4', url:'https://claude.ai/artifact/4hAKZFMU6mmNWCjb1JCbUU', tags:['시계','알람','본인 전용'] },
+    icon:'⏰', color:'#e4e4e4', url:'/alarm/', tags:['시계','알람'] },
 ];
 
-const grid = document.getElementById('grid');
+var grid = document.getElementById('grid');
 document.getElementById('n').textContent = APPS.length;
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-grid.innerHTML = APPS.map(a => `
-  <a class="card" href="${esc(a.url)}">
-    <div class="icon" style="background:${esc(a.color)}">${esc(a.icon)}</div>
-    <h2>${esc(a.name)}</h2>
-    <p>${esc(a.desc)}</p>
-    <div class="tags">${(a.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
-  </a>`).join('') + `
-  <div class="card soon" aria-hidden="true"><div class="icon">＋</div><p>다음 앱 만드는 중</p></div>`;
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+var html = '';
+for (var i = 0; i < APPS.length; i++) {
+  var a = APPS[i], tags = '';
+  for (var j = 0; j < (a.tags || []).length; j++) tags += '<span>' + esc(a.tags[j]) + '</span>';
+  html += '<a class="card" href="' + esc(a.url) + '">' +
+    '<div class="icon" style="background:' + esc(a.color) + '">' + esc(a.icon) + '</div>' +
+    '<h2>' + esc(a.name) + '</h2><p>' + esc(a.desc) + '</p>' +
+    '<div class="tags">' + tags + '</div></a>';
+}
+html += '<div class="card soon" aria-hidden="true"><div class="icon">＋</div><p>다음 앱 만드는 중</p></div>';
+grid.innerHTML = html;
 </script>
 </body>
 </html>

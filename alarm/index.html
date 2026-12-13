@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>알람 시계</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="알람시계">
+<meta name="theme-color" content="#000000">
+<link href="https://fonts.googleapis.com/css?family=Oswald:500&display=swap" rel="stylesheet">
+<style>
+*{-webkit-box-sizing:border-box;box-sizing:border-box;-webkit-tap-highlight-color:rgba(0,0,0,0)}
+html,body{height:100%;margin:0}
+body{background:#000;color:#f2f2f2;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:17px;line-height:1.5;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;margin:0;padding:0;-webkit-appearance:none;border-radius:0}
+#app{position:absolute;top:0;left:0;right:0;bottom:0;-webkit-transition:-webkit-transform 3s ease-in-out;transition:transform 3s ease-in-out}
+#top{position:absolute;top:20px;left:28px;right:28px}
+#date{font-size:24px;color:#9a9a9a}
+#sync{font-size:14px;color:#9a9a9a}
+#helpOpen{position:absolute;top:0;right:0;border:1px solid #2a2a2a;border-radius:22px;padding:8px 18px;color:#9a9a9a;font-size:16px}
+#clock{position:absolute;left:0;right:0;top:50%;text-align:center}
+#ampm{font-size:24px;color:#8a8a8a;text-align:left;display:inline-block}
+#flip{white-space:nowrap;line-height:.82}
+#ampmWrap{text-align:left}
+.fc{display:inline-block;vertical-align:middle;position:relative;width:1em;height:.82em;-webkit-perspective:4em;perspective:4em}
+.h{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:#161616;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.h span{position:absolute;left:0;right:0;height:200%;line-height:.82em;font-size:1em;text-align:center;white-space:nowrap}
+.h span i{display:inline-block;vertical-align:middle;line-height:1;font-style:normal;font-family:Oswald,"Helvetica Neue",Arial,sans-serif;font-weight:500;font-size:.62em;letter-spacing:.02em;color:#f5f5f5}
+.t{top:0;border-radius:.06em .06em 0 0;-webkit-transform-origin:50% 100%;transform-origin:50% 100%}
+.b{bottom:0;border-radius:0 0 .06em .06em;-webkit-transform-origin:50% 0;transform-origin:50% 0}
+.t span{top:0}.b span{bottom:0}
+.line{position:absolute;left:0;right:0;top:50%;height:.014em;margin-top:-.007em;background:#000;z-index:5}
+.ft{z-index:3}.fb{z-index:3;-webkit-transform:rotateX(90deg);transform:rotateX(90deg)}
+.go .ft{-webkit-animation:ft .3s ease-in forwards;animation:ft .3s ease-in forwards}
+.go .fb{-webkit-animation:fb .3s .3s ease-out forwards;animation:fb .3s .3s ease-out forwards}
+@-webkit-keyframes ft{to{-webkit-transform:rotateX(-90deg)}}@keyframes ft{to{transform:rotateX(-90deg)}}
+@-webkit-keyframes fb{to{-webkit-transform:rotateX(0)}}@keyframes fb{to{transform:rotateX(0)}}
+.sep{display:inline-block;vertical-align:middle;width:.22em;font-family:Oswald,sans-serif;font-size:.4em;color:#555;text-align:center}
+#bottom{position:absolute;left:0;right:0;bottom:24px;text-align:center}
+#alarmBtn{display:inline-block;background:#111;border:1px solid #2a2a2a;border-radius:28px;padding:14px 30px;font-size:26px;text-align:left}
+#alarmBtn small{display:block;font-size:16px;color:#9a9a9a}
+#alarmBtn.off #alarmText{color:#9a9a9a}
+.sheet{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.88);display:none;z-index:5;overflow:auto;-webkit-overflow-scrolling:touch;padding:20px}
+.sheet.show{display:block}
+.card{background:#111;border:1px solid #2a2a2a;border-radius:28px;padding:30px;max-width:640px;margin:30px auto}
+.card h2{margin:0 0 18px;font-size:28px}
+.pick{text-align:center;white-space:nowrap}
+.pick>div{display:inline-block;vertical-align:middle;margin:0 8px}
+.ap button{display:block;border:1px solid #2a2a2a;border-radius:16px;width:86px;height:60px;font-size:22px;color:#9a9a9a;margin:6px 0}
+.sel{background:#e8e8e8!important;color:#000!important;border-color:#e8e8e8!important;font-weight:700}
+.num button{display:block;width:110px;height:62px;border-radius:18px;background:#1c1c1c;font-size:28px;margin:4px auto}
+.num button:active{background:#333}
+.num div{font-size:96px;line-height:1.05;font-weight:200;font-family:"Helvetica Neue",Arial,sans-serif}
+.colon{font-size:80px;color:#777}
+.opt{margin-top:18px}
+.lab{display:inline-block;width:5.5em;color:#9a9a9a;vertical-align:middle}
+.chips{display:inline-block;vertical-align:middle}
+.chips button{min-width:48px;height:48px;padding:0 12px;border-radius:14px;border:1px solid #2a2a2a;color:#9a9a9a;font-size:18px;margin:3px 2px}
+.left{text-align:center;color:#9a9a9a;margin:18px 0 0}
+.row{margin-top:22px;display:-webkit-box;display:-webkit-flex;display:flex}
+.row button{-webkit-box-flex:1;-webkit-flex:1;flex:1;height:64px;border-radius:18px;font-size:22px;margin:0 6px}
+.primary{background:#e8e8e8;color:#000}
+.ghost{border:1px solid #2a2a2a;color:#9a9a9a}
+.note{font-size:14px;color:#9a9a9a;margin-top:14px}
+.item{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;border-top:1px solid #2a2a2a;padding:10px 0}
+.item:first-child{border-top:0}
+.item .tt{-webkit-box-flex:1;-webkit-flex:1;flex:1;text-align:left;font-size:42px;font-weight:300;line-height:1.1;padding:8px 0}
+.item .tt small{font-size:18px;color:#9a9a9a;margin-right:8px}
+.item .tt .rep{display:block;font-size:15px;color:#9a9a9a;margin-top:2px}
+.item.offrow .tt{color:#777}
+.sw{width:76px;height:44px;border-radius:22px;background:#333;position:relative}
+.sw i{position:absolute;top:4px;left:4px;width:36px;height:36px;border-radius:18px;background:#f2f2f2;-webkit-transition:left .15s;transition:left .15s}
+.sw.on{background:#e8e8e8}.sw.on i{left:36px;background:#000}
+.empty{color:#9a9a9a;padding:12px 0}
+#ring{background:#fff;color:#000;z-index:10;text-align:center}
+#ring .card{background:none;border:0;margin-top:12vh}
+#ringTime{font-size:200px;line-height:1;font-weight:200;font-family:"Helvetica Neue",Arial,sans-serif}
+#ring p{font-size:32px;font-weight:700;margin:0 0 24px}
+#ring .row button{height:110px;font-size:34px;border-radius:28px}
+#stopBtn{background:#000;color:#fff}
+#snoozeBtn{border:2px solid #000}
+#start{background:#000;z-index:9;text-align:center}
+#start .card{margin-top:25vh}
+#start .big{font-size:30px;font-weight:700;margin:0 0 10px}
+#start p,#helpBox li{color:#9a9a9a}
+#helpBox ul{padding-left:1.2em;margin:0}
+#helpBox li{margin:0 0 12px}
+#helpBox b{color:#f2f2f2}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="top"><div id="date"></div><div id="sync"></div><button id="helpOpen">사용 안내</button></div>
+ <div id="clock"><div id="ampmWrap"><span id="ampm"></span></div><div id="flip"><div class="fc" id="fH"></div><span class="sep">:</span><div class="fc" id="fM"></div><span class="sep">:</span><div class="fc" id="fS"></div></div></div>
+ <div id="bottom"><button id="alarmBtn" class="off"><span id="alarmText">알람 꺼짐</span><small id="alarmSub">눌러서 알람 맞추기</small></button></div>
+</div>
+
+<div class="sheet" id="listSheet"><div class="card">
+ <h2>알람</h2>
+ <div id="list"></div>
+ <div class="row"><button class="ghost" id="listClose">닫기</button><button class="primary" id="addBtn">＋ 알람 추가</button></div>
+ <p class="note" id="syncNote"></p>
+</div></div>
+
+<div class="sheet" id="setSheet"><div class="card">
+ <h2>몇 시에 깨워 드릴까요?</h2>
+ <div class="pick">
+  <div class="ap"><button id="apAM">오전</button><button id="apPM">오후</button></div>
+  <div class="num"><button data-k="h" data-d="1">▲</button><div id="pH"></div><button data-k="h" data-d="-1">▼</button></div>
+  <div class="colon">:</div>
+  <div class="num"><button data-k="m" data-d="5">▲</button><div id="pM"></div><button data-k="m" data-d="-5">▼</button></div>
+ </div>
+ <div class="opt"><span class="lab">반복</span><span class="chips" id="days"></span></div>
+ <div class="opt"><span class="lab">다시 울림</span><span class="chips" id="snz"></span></div>
+ <p class="left" id="pLeft"></p>
+ <div class="row"><button class="ghost" id="delBtn">지우기</button><button class="ghost" id="cancelBtn">취소</button><button class="primary" id="saveBtn">저장</button></div>
+ <p class="note">분은 5분씩 바뀌어요. 버튼을 꾹 누르고 있으면 빨리 넘어가요. 요일을 하나도 고르지 않으면 한 번만 울리고 꺼져요.</p>
+</div></div>
+
+<div class="sheet" id="ring"><div class="card">
+ <div id="ringTime"></div><p>일어날 시간이에요</p>
+ <div class="row"><button id="snoozeBtn">5분 뒤 다시</button><button id="stopBtn">끄기</button></div>
+</div></div>
+
+<div class="sheet" id="helpBox"><div class="card">
+ <h2>이렇게 쓰세요</h2>
+ <ul>
+  <li><b>화면을 켜 둔 채로 두세요.</b> 아이패드가 잠기거나 다른 앱으로 넘어가면 알람이 울리지 않아요.</li>
+  <li><b>자동 잠금 끄기:</b> 설정 → 디스플레이 및 밝기(또는 일반) → 자동 잠금 → ‘안 함’.</li>
+  <li><b>충전기를 꽂아 두고, 소리 크기를 올려 두세요.</b></li>
+  <li><b>알람은 컴퓨터에서 맞춰도 돼요.</b> 받은 연결 주소로 열면 어느 기기에서 바꿔도 1분 안에 서로 맞춰져요.</li>
+  <li><b>홈 화면에 추가하면 꽉 찬 화면으로 열려요:</b> 사파리 공유 버튼 → ‘홈 화면에 추가’.</li>
+ </ul>
+ <div class="row"><button class="ghost" id="testBtn">소리 미리 듣기</button><button class="primary" id="helpClose">알겠어요</button></div>
+</div></div>
+
+<div class="sheet show" id="start"><div class="card">
+ <p class="big">화면을 한 번 눌러 주세요</p>
+ <p>그래야 알람 소리가 나요.</p>
+</div></div>
+
+<script>
+(function(){
+function $(id){return document.getElementById(id)}
+function pad(n){return (n<10?'0':'')+n}
+function each(a,f){for(var i=0;i<a.length;i++)f(a[i],i)}
+function has(a,x){for(var i=0;i<a.length;i++)if(a[i]===x)return true;return false}
+var LS={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+var ALL=[0,1,2,3,4,5,6], dn=['일','월','화','수','목','금','토'];
+function norm(a){var d=[];if(a.days&&a.days.length!==undefined){each(a.days,function(x){x=+x;if(x>=0&&x<7)d.push(x)})}else d=ALL.slice();
+ var s=+a.snooze;return {id:String(a.id),h:+a.h,m:+a.m,on:!!a.on,days:d,snooze:(s===0||s===5||s===10)?s:5}}
+
+/* 상태 */
+var KEY='alarmclock:v3', state={t:0,alarms:[]};
+try{var c=JSON.parse(LS.get(KEY));if(c&&c.alarms){state.t=+c.t||0;state.alarms=[];each(c.alarms,function(a){state.alarms.push(norm(a))})}}catch(e){}
+function store(){LS.set(KEY,JSON.stringify(state))}
+
+/* 연결 링크(#k=...) */
+var key=null, m=/[#&]k=([A-Za-z0-9]{12,40})/.exec(location.hash);
+if(m){key=m[1];LS.set('alarmclock:key',key)}else key=LS.get('alarmclock:key');
+var TOPIC=key?'ckalarm_'+key:null, NTFY='https://ntfy.sh/';
+
+function xhr(method,url,body,ok,fail){try{var r=new XMLHttpRequest();r.open(method,url,true);r.timeout=15000;
+ r.onreadystatechange=function(){if(r.readyState===4){if(r.status>=200&&r.status<300)ok&&ok(r.responseText);else fail&&fail()}};
+ r.ontimeout=function(){fail&&fail()};r.send(body||null)}catch(e){fail&&fail()}}
+var syncBad=false;
+function setSync(t,bad){syncBad=!!bad;$('sync').textContent=bad?t:'';$('syncNote').textContent=t}
+function publish(){if(!TOPIC)return;xhr('POST',NTFY+TOPIC,JSON.stringify(state),function(){setSync('다른 기기와 맞춰져 있어요')},function(){setSync('저장이 다른 기기로 안 넘어갔어요. 인터넷을 확인해 주세요.',1)})}
+function poll(){if(!TOPIC)return;
+ xhr('GET',NTFY+TOPIC+'/json?poll=1&since=all',null,function(txt){
+  var lines=txt.split('\n'),best=null;
+  each(lines,function(l){if(!l)return;try{var ev=JSON.parse(l);if(ev.event==='message'){var v=JSON.parse(ev.message);if(v&&v.alarms&&(!best||+v.t>+best.t))best=v}}catch(e){}});
+  if(best&&+best.t>state.t){state.t=+best.t;state.alarms=[];each(best.alarms,function(a){state.alarms.push(norm(a))});store();renderList();tick()}
+  else if((!best||+best.t<state.t)&&state.t>0)publish();
+  setSync('다른 기기와 맞춰져 있어요');
+ },function(){setSync('연결이 끊겼어요. 저장된 알람으로 울려요.',1)})}
+function changed(){state.t=new Date().getTime();store();renderList();tick();publish()}
+function put(a){var f=false;each(state.alarms,function(x,i){if(x.id===a.id){state.alarms[i]=a;f=true}});if(!f)state.alarms.push(a);changed()}
+function del(id){var n=[];each(state.alarms,function(x){if(x.id!==id)n.push(x)});state.alarms=n;changed()}
+
+/* 소리 */
+var ctx=null,beepTimer=null,ringStart=0;
+function unlock(){try{if(!ctx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();
+ var o=ctx.createOscillator(),g=ctx.createGain();g.gain.value=0.0001;o.connect(g);g.connect(ctx.destination);o.start?o.start(0):o.noteOn(0)}
+ if(ctx.state&&ctx.state!=='running'&&ctx.resume)ctx.resume()}catch(e){}}
+function beep(t,f,len,vol){var o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.setValueAtTime(vol,t+len-.05);g.gain.linearRampToValueAtTime(0,t+len);
+ o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+len+.02)}
+function pattern(){if(!ctx)return;try{if(ctx.state&&ctx.state!=='running'&&ctx.resume)ctx.resume();
+ var sec=(new Date().getTime()-ringStart)/1000,vol=Math.min(.9,.25+sec/60),t=ctx.currentTime+.05;
+ each([0,.25,.5,.75],function(d){beep(t+d,880,.16,vol)})}catch(e){}}
+function startSound(){unlock();ringStart=new Date().getTime();pattern();clearInterval(beepTimer);beepTimer=setInterval(pattern,1500)}
+function stopSound(){clearInterval(beepTimer);beepTimer=null}
+
+/* 화면 꺼짐 방지(되는 기기만) */
+var lock=null;
+function keepAwake(){try{if(navigator.wakeLock&&!lock)navigator.wakeLock.request('screen').then(function(l){lock=l;l.addEventListener('release',function(){lock=null})},function(){})}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(!document.hidden){keepAwake();unlock();tick();poll()}});
+
+/* 플립 카드 */
+var cards={};
+function half(cls,v){var e=document.createElement('div');e.className='h '+cls;var s=document.createElement('span');var i=document.createElement('i');i.textContent=v;s.appendChild(i);e.appendChild(s);return e}
+function setCard(id,v){var el=$(id),old=cards[id];if(old===v)return;cards[id]=v;
+ el.className='fc';el.innerHTML='';
+ if(old===undefined||document.hidden){el.appendChild(half('t',v));el.appendChild(half('b',v))}
+ else{el.appendChild(half('t',v));el.appendChild(half('b',old));el.appendChild(half('t ft',old));el.appendChild(half('b fb',v));void el.offsetWidth;el.className='fc go'}
+ var ln=document.createElement('div');ln.className='line';el.appendChild(ln)}
+
+/* 크기 맞추기 */
+function layout(){var W=window.innerWidth,H=window.innerHeight;
+ var w=Math.min(W*(W>H?.25:.26),H*(W>H?.4:.3));
+ $('flip').style.fontSize=w+'px';
+ $('ampmWrap').style.width=(w*3.44)+'px';$('ampmWrap').style.margin='0 auto 8px';
+ var ch=w*.82+48;$('clock').style.marginTop=(-ch/2)+'px'}
+window.addEventListener('resize',layout);window.addEventListener('orientationchange',function(){setTimeout(layout,300)});
+
+/* 번인 막기 */
+function shift(){var x=(Math.random()*2-1)*Math.min(30,innerWidth*.025),y=(Math.random()*2-1)*Math.min(24,innerHeight*.025);
+ var v='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';$('app').style.webkitTransform=v;$('app').style.transform=v}
+setInterval(shift,60000);
+
+/* 시계 */
+var snoozeAt=null,ringing=false,fired={},ringSnz=5;
+function fmt12(h,m){return (h<12?'오전 ':'오후 ')+(h%12||12)+':'+pad(m)}
+function minsUntil(h,m,days){var n=new Date(),t=new Date();t.setHours(h,m,0,0);if(t<=n)t.setDate(t.getDate()+1);
+ if(days&&days.length){for(var i=0;i<7&&!has(days,t.getDay());i++)t.setDate(t.getDate()+1)}return Math.round((t-n)/60000)}
+function untilText(h,m,days){var x=minsUntil(h,m,days),D=Math.floor(x/1440),H=Math.floor(x%1440/60),M=x%60;return (D?D+'일 ':'')+(H?H+'시간 ':'')+M+'분 뒤에 울려요'}
+function repText(a){var k=a.days.slice().sort().join('');if(k==='0123456')return '매일';if(k==='12345')return '평일';if(k==='06')return '주말';if(!a.days.length)return '한 번만';
+ var o=[];each([1,2,3,4,5,6,0],function(x){if(has(a.days,x))o.push(dn[x])});return o.join(' ')}
+function tick(){var d=new Date(),h=d.getHours(),mi=d.getMinutes();
+ $('ampm').textContent=h<12?'오전':'오후';setCard('fH',pad(h%12||12));setCard('fM',pad(mi));setCard('fS',pad(d.getSeconds()));
+ $('date').textContent=(d.getMonth()+1)+'월 '+d.getDate()+'일 '+dn[d.getDay()]+'요일';
+ if(!ringing){var k=d.toDateString()+' '+h+':'+mi;
+  if(snoozeAt&&d>=snoozeAt){snoozeAt=null;ring(d)}
+  else{var hit=null;each(state.alarms,function(a){if(!hit&&a.on&&a.h===h&&a.m===mi&&(!a.days.length||has(a.days,d.getDay()))&&fired[a.id]!==k)hit=a});
+   if(hit){fired[hit.id]=k;ringSnz=hit.snooze;ring(d);if(!hit.days.length){var c2=norm(hit);c2.on=false;put(c2)}}}}
+ drawAlarm()}
+function drawAlarm(){var b=$('alarmBtn');
+ if(snoozeAt){b.className='';$('alarmText').textContent=fmt12(snoozeAt.getHours(),snoozeAt.getMinutes())+' 다시 울림';$('alarmSub').textContent='잠깐 미뤘어요';return}
+ var on=[];each(state.alarms,function(a){if(a.on)on.push(a)});on.sort(function(a,b){return minsUntil(a.h,a.m,a.days)-minsUntil(b.h,b.m,b.days)});
+ b.className=on.length?'':'off';
+ if(on.length){$('alarmText').textContent='다음 알람 '+fmt12(on[0].h,on[0].m);$('alarmSub').textContent=untilText(on[0].h,on[0].m,on[0].days)+(on.length>1?' · 켜진 알람 '+on.length+'개':'')}
+ else{$('alarmText').textContent='알람 꺼짐';$('alarmSub').textContent='눌러서 알람 맞추기'}}
+function ring(d){ringing=true;$('snoozeBtn').style.display=ringSnz?'':'none';$('snoozeBtn').textContent=ringSnz+'분 뒤 다시';
+ $('ringTime').textContent=(d.getHours()%12||12)+':'+pad(d.getMinutes());$('ring').className='sheet show';startSound();
+ setTimeout(function(){if(ringing)stopRing()},15*60000)}
+function stopRing(){ringing=false;stopSound();$('ring').className='sheet';drawAlarm()}
+$('stopBtn').onclick=function(){snoozeAt=null;stopRing()};
+$('snoozeBtn').onclick=function(){snoozeAt=new Date(new Date().getTime()+(ringSnz||5)*60000);snoozeAt.setSeconds(0,0);stopRing()};
+
+/* 목록 */
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+function renderList(){var L=$('list');L.innerHTML='';
+ if(!state.alarms.length){L.appendChild(el('p','empty','아직 알람이 없어요.'));return}
+ var s=state.alarms.slice().sort(function(a,b){return a.h*60+a.m-(b.h*60+b.m)});
+ each(s,function(a){var r=el('div','item'+(a.on?'':' offrow'));
+  var t=el('button','tt');t.appendChild(el('small','',a.h<12?'오전':'오후'));t.appendChild(document.createTextNode((a.h%12||12)+':'+pad(a.m)));
+  t.appendChild(el('span','rep',repText(a)+' · '+(a.snooze?'다시 울림 '+a.snooze+'분':'다시 울림 안 함')));
+  t.onclick=function(){openEdit(a)};
+  var w=el('button','sw'+(a.on?' on':''));w.appendChild(el('i'));w.onclick=function(){var c2=norm(a);c2.on=!a.on;put(c2)};
+  r.appendChild(t);r.appendChild(w);L.appendChild(r)})}
+$('alarmBtn').onclick=function(){renderList();$('listSheet').className='sheet show';poll()};
+$('listClose').onclick=function(){$('listSheet').className='sheet'};
+$('addBtn').onclick=function(){openEdit(null)};
+
+/* 맞추기 */
+var ph=7,pm=0,editing=null,pd=ALL.slice(),ps=5;
+function drawPick(){$('pH').textContent=ph%12||12;$('pM').textContent=pad(pm);
+ $('apAM').className=ph<12?'sel':'';$('apPM').className=ph>=12?'sel':'';
+ $('pLeft').textContent=untilText(ph,pm,pd)+(pd.length?'':' (한 번만)');
+ var D=$('days');D.innerHTML='';each([1,2,3,4,5,6,0],function(x){var b=el('button',has(pd,x)?'sel':'',dn[x]);
+  b.onclick=function(){if(has(pd,x)){var n=[];each(pd,function(y){if(y!==x)n.push(y)});pd=n}else pd.push(x);drawPick()};D.appendChild(b)});
+ var S=$('snz');S.innerHTML='';each([[0,'안 함'],[5,'5분'],[10,'10분']],function(o){var b=el('button',ps===o[0]?'sel':'',o[1]);b.onclick=function(){ps=o[0];drawPick()};S.appendChild(b)})}
+function openEdit(a){editing=a;ph=a?a.h:7;pm=a?a.m:0;pd=a?a.days.slice():ALL.slice();ps=a?a.snooze:5;$('delBtn').style.display=a?'':'none';drawPick();$('setSheet').className='sheet show'}
+$('apAM').onclick=function(){if(ph>=12)ph-=12;drawPick()};
+$('apPM').onclick=function(){if(ph<12)ph+=12;drawPick()};
+function step(k,dl){if(k==='h'){var am=ph<12;ph=((ph%12)+dl+12)%12+(am?0:12)}else{pm=(Math.round(pm/5)*5+dl+60)%60}drawPick()}
+each(document.querySelectorAll('.num button'),function(b){var t1,t2;
+ function go(){step(b.getAttribute('data-k'),+b.getAttribute('data-d'))}
+ function end(){clearTimeout(t1);clearInterval(t2)}
+ function down(e){if(e&&e.preventDefault)e.preventDefault();end();go();t1=setTimeout(function(){t2=setInterval(go,120)},450)}
+ b.addEventListener('touchstart',down,false);b.addEventListener('mousedown',down,false);
+ each(['touchend','touchcancel','mouseup','mouseleave'],function(ev){b.addEventListener(ev,end,false)})});
+$('saveBtn').onclick=function(){put({id:editing?editing.id:'a'+new Date().getTime(),h:ph,m:pm,on:true,days:pd.slice(),snooze:ps});$('setSheet').className='sheet';unlock()};
+$('cancelBtn').onclick=function(){$('setSheet').className='sheet'};
+$('delBtn').onclick=function(){if(editing)del(editing.id);$('setSheet').className='sheet'};
+
+/* 안내 */
+$('helpOpen').onclick=function(){$('helpBox').className='sheet show'};
+$('helpClose').onclick=function(){$('helpBox').className='sheet'};
+var testing=false;
+$('testBtn').onclick=function(){unlock();if(testing){stopSound();testing=false;$('testBtn').textContent='소리 미리 듣기';return}
+ testing=true;$('testBtn').textContent='소리 멈추기';ringStart=new Date().getTime();pattern();beepTimer=setInterval(pattern,1500);
+ setTimeout(function(){if(testing){stopSound();testing=false;$('testBtn').textContent='소리 미리 듣기'}},6000)};
+
+/* 시작 */
+$('start').onclick=function(){unlock();keepAwake();$('start').className='sheet'};
+document.addEventListener('touchstart',function(){unlock()},false);
+
+if(!TOPIC)setSync('이 기기에만 저장돼요. 받은 연결 주소로 열면 다른 기기와 맞춰져요.',1);
+layout();tick();setInterval(tick,500);
+poll();setInterval(poll,30000);
+})();
+</script>
+</body>
+</html>
