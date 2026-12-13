@@ -23,22 +23,22 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;margin
 #helpOpen{position:absolute;top:0;right:0;border:1px solid #2a2a2a;border-radius:22px;padding:8px 18px;color:#9a9a9a;font-size:16px}
 #clock{position:absolute;left:0;right:0;top:50%;text-align:center}
 #ampm{font-size:24px;color:#8a8a8a;text-align:left;display:inline-block}
-#flip{white-space:nowrap;line-height:.82}
+#flip{white-space:nowrap;line-height:0;font-size:0}
 #ampmWrap{text-align:left}
-.fc{display:inline-block;vertical-align:middle;position:relative;width:1em;height:.82em;-webkit-perspective:4em;perspective:4em}
+.fc{display:inline-block;vertical-align:middle;position:relative;width:200px;height:164px;-webkit-perspective:800px;perspective:800px}
 .h{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:#161616;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.h span{position:absolute;left:0;right:0;height:200%;line-height:.82em;font-size:1em;text-align:center;white-space:nowrap}
-.h span i{display:inline-block;vertical-align:middle;line-height:1;font-style:normal;font-family:Oswald,"Helvetica Neue",Arial,sans-serif;font-weight:500;font-size:.62em;letter-spacing:.02em;color:#f5f5f5}
-.t{top:0;border-radius:.06em .06em 0 0;-webkit-transform-origin:50% 100%;transform-origin:50% 100%}
-.b{bottom:0;border-radius:0 0 .06em .06em;-webkit-transform-origin:50% 0;transform-origin:50% 0}
+.h span{position:absolute;left:0;right:0;height:200%;text-align:center;white-space:nowrap;font-family:Oswald,"Helvetica Neue",Arial,sans-serif;font-weight:500;color:#f5f5f5}
+.h span i{position:relative;font-style:normal;letter-spacing:.02em}
+.t{top:0;border-radius:12px 12px 0 0;-webkit-transform-origin:50% 100%;transform-origin:50% 100%}
+.b{bottom:0;border-radius:0 0 12px 12px;-webkit-transform-origin:50% 0;transform-origin:50% 0}
 .t span{top:0}.b span{bottom:0}
-.line{position:absolute;left:0;right:0;top:50%;height:.014em;margin-top:-.007em;background:#000;z-index:5}
+.line{position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1px;background:#000;z-index:5}
 .ft{z-index:3}.fb{z-index:3;-webkit-transform:rotateX(90deg);transform:rotateX(90deg)}
 .go .ft{-webkit-animation:ft .3s ease-in forwards;animation:ft .3s ease-in forwards}
 .go .fb{-webkit-animation:fb .3s .3s ease-out forwards;animation:fb .3s .3s ease-out forwards}
 @-webkit-keyframes ft{to{-webkit-transform:rotateX(-90deg)}}@keyframes ft{to{transform:rotateX(-90deg)}}
 @-webkit-keyframes fb{to{-webkit-transform:rotateX(0)}}@keyframes fb{to{transform:rotateX(0)}}
-.sep{display:inline-block;vertical-align:middle;width:.22em;font-family:Oswald,sans-serif;font-size:.4em;color:#555;text-align:center}
+.sep{display:inline-block;vertical-align:middle;font-family:Oswald,sans-serif;color:#555;text-align:center;line-height:1}
 #bottom{position:absolute;left:0;right:0;bottom:24px;text-align:center}
 #alarmBtn{display:inline-block;background:#111;border:1px solid #2a2a2a;border-radius:28px;padding:14px 30px;font-size:26px;text-align:left}
 #alarmBtn small{display:block;font-size:16px;color:#9a9a9a}
@@ -90,6 +90,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;margin
 #helpBox li{margin:0 0 12px}
 #helpBox b{color:#f2f2f2}
 </style>
+<style id="dyn"></style>
 </head>
 <body>
 <div id="app">
@@ -229,13 +230,39 @@ function setCard(id,v){var el=$(id),old=cards[id];if(old===v)return;cards[id]=v;
  else{el.appendChild(half('t',v));el.appendChild(half('b',old));el.appendChild(half('t ft',old));el.appendChild(half('b fb',v));void el.offsetWidth;el.className='fc go'}
  var ln=document.createElement('div');ln.className='line';el.appendChild(ln)}
 
-/* 크기 맞추기 */
-function layout(){var W=window.innerWidth,H=window.innerHeight;
- var w=Math.min(W*(W>H?.25:.26),H*(W>H?.4:.3));
- $('flip').style.fontSize=w+'px';
- $('ampmWrap').style.width=(w*3.44)+'px';$('ampmWrap').style.margin='0 auto 8px';
- var ch=w*.82+48;$('clock').style.marginTop=(-ch/2)+'px'}
+/* 크기 맞추기: 카드 크기를 px로 정하고, 글꼴마다 다른 숫자 높이를 직접 재서 정확히 가운데에 놓음 */
+var FONT='500 {F}px Oswald,"Helvetica Neue",Arial,sans-serif';
+function inkOffset(F,H){
+ try{
+  /* 1) 화면에서 글자 기준선 위치 재기 */
+  var box=document.createElement('div');
+  box.style.cssText='position:absolute;left:-9999px;top:0;height:'+H+'px;line-height:'+H+'px;font-size:'+F+'px;font-family:Oswald,"Helvetica Neue",Arial,sans-serif;font-weight:500;white-space:nowrap';
+  var i=document.createElement('i');i.style.fontStyle='normal';i.textContent='0';
+  var mk=document.createElement('b');mk.style.cssText='display:inline-block;width:1px;height:0;vertical-align:baseline';
+  box.appendChild(i);box.appendChild(mk);document.body.appendChild(box);
+  var base=mk.offsetTop;document.body.removeChild(box);
+  /* 2) 기준선 기준으로 숫자 잉크의 위·아래 재기 */
+  var c=document.createElement('canvas'),S=Math.ceil(F*2);c.width=S;c.height=S;var g=c.getContext('2d');
+  g.font=FONT.replace('{F}',F);g.textBaseline='alphabetic';g.fillStyle='#000';var by=Math.round(F*1.5);
+  g.fillText('0',Math.round(F*.3),by);
+  var d=g.getImageData(0,0,S,S).data,top=-1,bot=-1;
+  for(var y=0;y<S;y++){for(var x=0;x<S;x++){if(d[(y*S+x)*4+3]>40){if(top<0)top=y;bot=y;break}}}
+  if(top<0)return 0;
+  var inkMid=base-(by-top)+((bot-top)/2);
+  return Math.round(H/2-inkMid);
+ }catch(e){return 0}}
+function layout(){var W=window.innerWidth,Hh=window.innerHeight;
+ var w=Math.round(Math.min(W*(W>Hh?.25:.26),Hh*(W>Hh?.4:.3)));
+ var h=Math.round(w*.82),F=Math.round(w*.62),r=Math.round(w*.06),sepF=Math.round(w*.4);
+ var off=inkOffset(F,h);
+ $('dyn').textContent='.fc{width:'+w+'px;height:'+h+'px}.h span{font-size:'+F+'px;line-height:'+h+'px}.h span i{top:'+off+'px}'+
+  '.t{border-radius:'+r+'px '+r+'px 0 0}.b{border-radius:0 0 '+r+'px '+r+'px}.sep{font-size:'+sepF+'px;width:'+Math.round(w*.22)+'px}';
+ $('ampmWrap').style.width=(w*3+Math.round(w*.22)*2+16)+'px';$('ampmWrap').style.margin='0 auto 8px';
+ $('clock').style.marginTop=(-(h+48)/2)+'px'}
 window.addEventListener('resize',layout);window.addEventListener('orientationchange',function(){setTimeout(layout,300)});
+/* 글꼴이 늦게 내려오면 다시 재기 */
+setTimeout(layout,600);setTimeout(layout,2000);setTimeout(layout,6000);
+try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout)}catch(e){}
 
 /* 번인 막기 */
 function shift(){var x=(Math.random()*2-1)*Math.min(30,innerWidth*.025),y=(Math.random()*2-1)*Math.min(24,innerHeight*.025);
