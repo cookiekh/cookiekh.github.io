@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리집 레시피</title>
+<meta name="description" content="손이 젖어 있어도 바로 읽히는 우리집 레시피 모음. 인분에 맞춰 물양, 온도, 시간을 자동으로 계산해 줍니다.">
+<meta name="theme-color" content="#ffc629">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;800;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday kitchen tool, quick to read with wet hands
+   IDEA a recipe card stuck on the fridge, with the oven's digital readout for the numbers you always forget
+   PICTURE the dark readout panel: water, temperature, time in huge yolk-yellow digits that change with the count
+   COLOUR egg-yolk yellow band, near-black ink, sweet-potato purple accent, white card
+   TYPE Gothic A1 900 for numbers and titles + Noto Sans KR text
+   LAYOUT top band with title, search, recipe chips; card below: readout + ingredients side by side on laptop, stacked on phone, then steps, tips, memo */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141210);--ink:light-dark(#1d1a16,#f3efe8);--yolk:#ffc629;--band:light-dark(#ffc629,#2a2210);--bandInk:light-dark(#1d1a16,#ffd65a);--purple:light-dark(#7a2e6b,#e39bd2);--card:light-dark(#ffffff,#1c1916);--line:light-dark(#e6e0d6,#3a342c);--soft:light-dark(#f7f3ec,#211d19);--mute:light-dark(#6b6358,#b3aa9c);--panel:#1d1a16}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:var(--band);color:var(--bandInk);padding-top:28px;padding-bottom:18px}
+h1{font:900 clamp(30px,5vw,44px)/1.05 "Gothic A1",sans-serif;letter-spacing:-.02em;margin:0 0 14px}
+.search{display:flex;gap:8px;margin-bottom:14px}
+.search input{flex:1;font:16px "Noto Sans KR",sans-serif;padding:11px 14px;border:2px solid #1d1a16;border-radius:10px;background:#fff;color:#1d1a16;min-height:46px}
+.search input:focus{outline:3px solid var(--purple);outline-offset:1px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chip{flex:none;font:700 15px "Noto Sans KR",sans-serif;padding:10px 16px;min-height:44px;border-radius:999px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.chip[aria-pressed=true]{background:#1d1a16;color:#ffc629;border-color:#1d1a16}
+.chip:focus-visible,.btn:focus-visible,.step:focus-visible,.vt:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+main{padding-top:24px;padding-bottom:48px}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px}
+h2{font:900 clamp(26px,4vw,36px)/1.1 "Gothic A1",sans-serif;letter-spacing:-.02em;margin:0}
+.sub{color:var(--mute);margin:4px 0 0}
+.vtabs{display:flex;gap:0;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.vt{font:700 15px "Noto Sans KR",sans-serif;padding:10px 14px;min-height:44px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.vt[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
+.panel{background:var(--panel);color:#f3efe8;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.count{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #3a342c;padding-bottom:14px}
+.count span{font-weight:700}
+.stepper{display:flex;align-items:center;gap:6px}
+.btn{width:44px;height:44px;border-radius:10px;border:2px solid #ffc629;background:transparent;color:#ffc629;font:900 22px "Gothic A1",sans-serif;cursor:pointer}
+.btn:disabled{opacity:.35;cursor:default}
+.n{font:900 30px "Gothic A1",sans-serif;color:#ffc629;min-width:2.4em;text-align:center;white-space:nowrap}
+.reads{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px}
+.read{background:#2a2520;border-radius:12px;padding:14px}
+.read b{display:block;font:900 clamp(24px,3.4vw,32px)/1.15 "Gothic A1",sans-serif;color:#ffc629;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
+.read b small{font-size:.5em;margin-left:2px}
+.read span{display:block;font-size:14px;color:#d9d1c4;margin-top:6px}
+.read.big{grid-column:1/-1}
+.read.big b{font-size:clamp(44px,8vw,68px)}
+.card{border:2px solid var(--line);border-radius:16px;padding:18px 20px;background:var(--card)}
+h3{font:800 19px "Gothic A1",sans-serif;margin:0 0 10px}
+.ing{list-style:none;margin:0;padding:0}
+.ing li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.ing li:last-child{border-bottom:0}
+.ing em{font-style:normal;font-weight:700;white-space:nowrap;color:var(--purple)}
+.lower{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.step{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 0;color:inherit;font:inherit;cursor:pointer}
+.step:last-child{border-bottom:0}
+.step i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--yolk);color:#1d1a16;font:900 16px/32px "Gothic A1",sans-serif;text-align:center;font-style:normal}
+.step.done{color:var(--mute);text-decoration:line-through}
+.step.done i{background:var(--line);color:var(--mute)}
+.hint{font-size:14px;color:var(--mute);margin:8px 0 0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.hint button{font:700 14px "Noto Sans KR",sans-serif;background:none;border:0;color:var(--purple);cursor:pointer;padding:8px 0}
+.tips{margin:0;padding-left:1.1em}
+.tips li{margin-bottom:8px}
+.tips li::marker{color:var(--purple)}
+textarea{width:100%;font:16px/1.5 "Noto Sans KR",sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);min-height:84px;resize:vertical}
+textarea:focus{outline:3px solid var(--purple);border-color:transparent}
+.side{display:flex;flex-direction:column;gap:18px}
+.empty{padding:40px 0;color:var(--mute)}
+footer{border-top:1px solid var(--line);padding-top:18px;padding-bottom:28px;color:var(--mute);font-size:14px}
+.ttl{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.back{font:700 15px "Noto Sans KR",sans-serif;background:none;border:0;color:var(--purple);cursor:pointer;padding:10px 0;min-height:44px;margin-bottom:6px}
+.group{margin-bottom:26px}
+.gh{font-size:clamp(20px,3vw,24px);margin-bottom:10px}
+.gh small{font:700 15px "Noto Sans KR",sans-serif;color:var(--mute);margin-left:4px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.item{display:block;width:100%;text-align:left;border:2px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;min-height:44px}
+.item:hover{border-color:var(--ink)}
+.item b{display:block;font:800 18px "Gothic A1",sans-serif;margin-bottom:2px}
+.item span{font-size:14px;color:var(--mute)}
+.item:focus-visible,.back:focus-visible,.ttl:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+@media(max-width:760px){.grid,.lower{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.read b{transition:color .2s}.flash b{color:#fff}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1><button id="home" class="ttl">우리집 레시피</button></h1>
+    <div class="search"><input id="q" type="search" placeholder="레시피 찾기 (예: 계란, 에어프라이어)" aria-label="레시피 검색"></div>
+  </div>
+</header>
+<main class="band"><div class="wrap" id="view"></div></main>
+<footer class="band"><div class="wrap">짜파게티 물양은 농심 포장지 표기(국내용 600ml 후 8스푼 남기기, 수출용 350ml 졸이기)를 따랐고, 두유는 두유 제조기용 서리태 두유 레시피(콩 60g, 물 500ml) 비율이며, 계란찜, 계란국, 고구마 스틱, 주스, 구운계란은 일반적인 가정 레시피 기준입니다. 메모는 이 기기 브라우저에만 저장됩니다.</div></footer>
+<script>
+{
+/* ===== 레시피 데이터 =====
+   레시피를 추가하거나 숫자를 고치려면 아래 R 배열만 수정하면 됩니다.
+   - id: 영문 고유값 (주소 #뒤에 쓰임), name: 이름, cat: 종류(목록 묶음), unit: '인분' 또는 '개' 또는 '회'
+   - max: 개수 버튼 최댓값 (생략하면 4, 1이면 버튼 없이 1회 기준)
+   - variants: 조리 방식 탭. reads(숫자판), ing(재료), steps(순서), tips(팁)
+   - reads/ing에서 숫자(v, a)는 인분에 따라 자동 계산되고, 글자(t)는 그대로 보입니다. reads는 scale:1일 때만 곱해집니다. */
+const R=[
+ {id:'jjapagetti',name:'짜파게티',cat:'면',unit:'개',tags:'라면 짜장 물양',variants:[
+  {label:'물 안 버리기',sub:'끓이면서 졸여 소스로 만드는 방식',
+   reads:[{v:350,u:'ml',l:'처음 넣는 물',scale:1,big:1},{t:'약 5분',l:'센불, 저어가며 졸이기'}],
+   ing:[{n:'짜파게티',a:1,u:'개'},{n:'물',a:350,u:'ml'}],
+   steps:['냄비에 물을 붓고 끓인다.','물이 끓으면 면, 후레이크, 분말스프, 올리브조미유를 한꺼번에 넣는다.','센불에서 계속 저어가며 약 5분 졸인다. 초반엔 물이 안 줄어 보여도 그대로 끓인다.','소스가 걸쭉해져 면에 붙으면 불을 끄고 바로 담는다.'],
+   tips:['농심 수출용 포장지에 적힌 조리법이 이 방식입니다(물 350ml, 약 5분 저어주기).','개수가 늘면 졸이는 시간이 더 걸릴 수 있어요. 시간보다 소스 농도를 보고 불을 끄세요.','바닥에 눌어붙기 쉬우니 마지막 1~2분은 손을 떼지 마세요.']},
+  {label:'포장지 방식',sub:'넉넉히 삶고 물을 따라내는 국내 포장지 방식',
+   reads:[{v:8,u:'스푼',l:'남길 물 (1개당 약 60ml)',scale:1,big:1},{t:'600ml',l:'삶는 물 (1개 기준)'},{t:'5분',l:'면 넣고 끓이기'}],
+   ing:[{n:'짜파게티',a:1,u:'개'},{n:'남길 물',a:8,u:'스푼'}],
+   steps:['물 600ml를 끓인다. 2개 이상이면 냄비에 넉넉히 잡는다.','면과 후레이크를 넣고 5분 끓인다.','먹을 그릇에 밥숟가락으로 면수를 미리 떠 둔다(1개당 8스푼).','냄비 물을 전부 버리고, 떠 둔 면수를 다시 냄비에 붓는다.','과립스프와 올리브조미유를 넣고 약불에서 비빈다.'],
+   tips:['"8스푼 남기기"를 냄비 기울여 눈대중으로 하면 매번 달라져요. 그릇에 미리 떠 두는 게 제일 정확합니다.']}
+ ]},
+ {id:'goguma',name:'고구마 스틱',cat:'간식',unit:'인분',tags:'에어프라이어 에프 고구마 간식',variants:[
+  {label:'에어프라이어',sub:'막대썰기 후 에어프라이어로 굽기',
+   reads:[{t:'180~190℃',l:'온도',big:1},{t:'15~20분',l:'중간에 한두 번 흔들기'},{t:'1cm',l:'스틱 두께'}],
+   ing:[{n:'고구마 (중간 크기, 약 200g)',a:1,u:'개'},{n:'식용유',a:.5,u:'큰술'}],
+   steps:['고구마를 씻고 길쭉한 한쪽 면을 얇게 잘라 평평한 바닥을 만든다.','잘린 면을 바닥에 두고 1cm 두께 판으로 썬다.','판을 2~3장 겹쳐 눕히고 1cm 간격으로 썰어 스틱을 만든다.','(선택) 찬물에 10~20분 담갔다가 키친타월로 물기를 꼼꼼히 닦는다.','식용유에 버무려 바스켓에 펼친다.','180~190℃에서 15~20분, 중간에 한두 번 흔들어 굽는다.'],
+   tips:['물에 담그는 건 필수가 아니에요. 담갔다면 물기가 남지 않게 닦아야 눅눅해지지 않아요.','조금 겹쳐도 괜찮아요. 대신 5분마다 흔들어 위아래를 바꿔 주세요. 양이 많으면 두 번 나눠 굽는 게 결과가 가장 좋아요.','더 바삭하게 원하면 7~8mm로 얇게 썰고 시간을 몇 분 줄이세요.','생고구마가 너무 단단하면 전자레인지에 1분 돌린 뒤 썰면 편해요.']}
+ ]},
+ {id:'gyeranjjim',name:'계란찜',cat:'계란 요리',unit:'인분',tags:'계란 달걀 전자레인지 뚝배기 반찬',variants:[
+  {label:'전자레인지',sub:'그릇 하나로 5분, 푸딩처럼 부드럽게',
+   reads:[{v:120,u:'ml',l:'물 (계란 2개당)',scale:1,big:1},{t:'2분 30초',l:'700W, 이후 30초씩 추가'},{t:'1~2분',l:'꺼내서 뜸 들이기'}],
+   ing:[{n:'계란',a:2,u:'개'},{n:'물',a:120,u:'ml'},{n:'소금',a:.25,u:'작은술'}],
+   steps:['넉넉한 내열 그릇에 계란을 깨서 거품이 많이 나지 않게 푼다.','물과 소금을 넣고 잘 섞는다. 체에 한 번 거르면 더 매끈하다(선택).','뚜껑을 살짝 걸쳐 덮거나 랩을 씌우고 구멍을 몇 개 낸다.','700W에서 2분 30초 돌린 뒤 확인한다. 가운데가 출렁이면 30초씩 더 돌린다.','꺼내서 뚜껑을 덮은 채 1~2분 뜸을 들인다.'],
+   tips:['1000W 전자레인지면 시간을 조금 줄여서 시작하세요.','양을 늘리면 2분 30초 후 상태를 보고 30초씩 추가하는 방식으로 맞추세요. 한 번에 오래 돌리면 퍽퍽해져요.','그릇이 작으면 끓어 넘쳐요. 계란물이 그릇의 절반 정도만 차게 하세요.']},
+  {label:'뚝배기',sub:'저어서 몽글몽글하게, 마지막에 뚜껑 덮어 부풀리기',
+   reads:[{v:80,u:'ml',l:'물 (계란 2개당)',scale:1,big:1},{t:'중불',l:'저으면서 70~80% 익히기'},{t:'약불 1~3분',l:'뚜껑 덮고 마무리'}],
+   ing:[{n:'계란',a:2,u:'개'},{n:'물 또는 육수',a:80,u:'ml'},{n:'소금',a:.25,u:'작은술'},{n:'참기름 (뚝배기에 바르기)',a:.5,u:'작은술'},{n:'쪽파 (선택)',t:'약간'}],
+   steps:['계란, 물, 소금을 잘 풀어 섞는다.','작은 뚝배기 안쪽에 참기름을 얇게 바른다.','계란물을 붓고 중불에 올린다.','숟가락으로 바닥과 가장자리를 긁듯이 계속 젓는다.','몽글몽글 70~80% 익으면 쪽파를 올리고 뚜껑을 덮는다.','가장 약한 불에서 1~3분, 고소한 냄새가 살짝 나면 불을 끄고 잠깐 뜸을 들인다.'],
+   tips:['물은 계란 1개당 30~60ml 범위에서 조절해요. 많을수록 부드럽고, 적을수록 탱글해요.','계란물은 뚝배기의 80% 정도까지만 채우세요. 1인분은 가장 작은 뚝배기가 맞아요.','바닥이 타는 건 대부분 젓기를 멈춰서예요. 뚜껑 덮기 전까지는 계속 저어 주세요.']}
+ ]},
+ {id:'eggsoup',name:'계란국',cat:'계란 요리',unit:'인분',tags:'계란 달걀 국 국물 5분',variants:[
+  {label:'기본',sub:'물 끓여 간하고 계란 풀면 끝, 5분 완성',
+   reads:[{v:300,u:'ml',l:'물',scale:1,big:1},{v:1,u:'개',l:'계란',scale:1},{t:'1분 30초',l:'계란 넣고 끓이기'}],
+   ing:[{n:'물',a:300,u:'ml'},{n:'계란',a:1,u:'개'},{n:'국간장',a:1,u:'작은술'},{n:'소금',t:'약간 (간 보면서)'},{n:'대파',t:'약간'},{n:'참기름 (선택)',t:'한두 방울'}],
+   steps:['계란을 그릇에 깨서 흰자가 남지 않게 잘 푼다. 대파는 송송 썬다.','냄비에 물을 붓고 끓인다.','물이 끓으면 국간장을 넣고, 모자란 간은 소금으로 맞춘다.','팔팔 끓을 때 계란물을 원을 그리며 천천히 붓는다.','10초 정도 젓지 말고 기다렸다가 몇 번만 살살 젓는다.','대파를 넣고 1분 30초 정도 더 끓인 뒤 불을 끈다. 참기름 한두 방울로 마무리한다.'],
+   tips:['계란 넣은 뒤에는 뚜껑을 덮지 마세요. 거품이 확 올라와 넘쳐요.','국간장을 많이 넣으면 국물이 까매져요. 국간장은 조금만, 나머지 간은 소금으로 맞추세요.','몽글몽글한 덩어리가 좋으면 붓고 바로 젓지 말고, 잘게 흩어진 게 좋으면 붓자마자 휘저으세요.','코인육수가 있으면 물 끓일 때 넣으세요. 육수에 간이 있으니 소금은 맛을 보고 줄이세요.','멸치액젓이나 참치액으로 간해도 맛있어요. 다만 넣는 만큼 짜지니 조금씩 넣으세요.']}
+ ]},
+ {id:'soymilk',name:'검은콩 아몬드 두유',cat:'음료',unit:'회',max:1,tags:'두유 검은콩 서리태 아몬드 두유제조기 음료',variants:[
+  {label:'두유 제조기',sub:'재료 넣고 두유 모드 한 번, 약 2잔 분량',
+   reads:[{v:60,u:'g',l:'검은콩 (밥숟가락 6큰술)',big:1},{t:'500ml',l:'물'},{t:'두유 모드',l:'끝나면 다른 용기에 옮기기'}],
+   ing:[{n:'검은콩 (서리태)',a:60,u:'g'},{n:'물',a:500,u:'ml'},{n:'아몬드',a:10,u:'알'},{n:'소금',t:'두 꼬집'}],
+   steps:['검은콩을 흐르는 물에 깨끗이 씻어 물기를 뺀다.','콩, 아몬드, 물, 소금을 두유 제조기에 넣는다.','두유 모드로 작동시킨다.','완성되면 바로 다른 용기에 옮겨 담는다. 식힌 뒤 냉장 보관한다.'],
+   tips:['불리지 않아도 되지만, 4~5시간 이상 불린 콩을 쓰면 더 부드러워요.','콩과 물을 합한 양이 기계의 두유 MAX 선을 넘지 않게 하세요.','한 번 만든 뒤에는 1시간 이상 식힌 다음 다시 돌리세요. 연속으로 쓰면 모터가 과열될 수 있어요.','두유를 기계 안에 둔 채 다시 데우면 바닥에 눌어붙어요. 데울 때는 다른 용기에서 하세요.','귤 같은 신 과일과 섞으면 몽글몽글 엉길 수 있어요.']},
+  {label:'바나나 두유',sub:'완성된 두유에 바나나를 넣고 한 번 더 갈기',
+   reads:[{t:'1/2개',l:'바나나 (두유 한 컵당)',big:1},{t:'200ml',l:'완성된 두유 한 컵'},{t:'가열 없이',l:'믹서나 분쇄 모드로 갈기'}],
+   ing:[{n:'완성된 검은콩 아몬드 두유',a:200,u:'ml'},{n:'바나나',a:.5,u:'개'}],
+   steps:['두유 제조기 탭대로 검은콩 아몬드 두유를 만든다.','두유를 한 김 식힌다.','두유 한 컵과 바나나 반 개를 믹서에 넣고 곱게 간다.'],
+   tips:['바나나는 두유 모드로 같이 끓이지 말고, 두유가 다 된 뒤에 넣으세요.','두유 제조기로 갈 때는 가열하지 않는 분쇄·주스 모드를 쓰고, 기계를 충분히 식힌 뒤 돌리세요.','바나나가 단맛을 내서 아이들이 마시기에도 좋아요.']}
+ ]},
+ {id:'juice',name:'귤 바나나 주스',cat:'음료',unit:'인분',tags:'주스 귤 바나나 과일 음료 믹서',variants:[
+  {label:'믹서',sub:'가열 없이 갈기만, 단맛 추가 없이',
+   reads:[{v:2,u:'개',l:'귤 (껍질 벗겨서)',scale:1,big:1},{v:1,u:'개',l:'바나나',scale:1},{v:150,u:'ml',l:'찬물 또는 얼음',scale:1}],
+   ing:[{n:'귤',a:2,u:'개'},{n:'바나나',a:1,u:'개'},{n:'찬물 또는 얼음',a:150,u:'ml'}],
+   steps:['귤은 껍질을 벗기고, 바나나는 껍질을 벗겨 서너 토막 낸다.','믹서에 귤, 바나나, 찬물(또는 얼음)을 넣는다.','곱게 갈아 바로 마신다.'],
+   tips:['너무 걸쭉하면 물을 조금씩 더 넣어 농도를 맞추세요.','두유 제조기로 갈 때는 가열하지 않는 분쇄·주스 모드를 쓰세요.','두유와는 섞지 마세요. 귤의 신맛 때문에 엉길 수 있어요.']},
+  {label:'셀러리 귤 주스',sub:'기본 주스에 셀러리가루를 조금 더하기',
+   reads:[{v:2,u:'개',l:'귤 (껍질 벗겨서)',scale:1,big:1},{v:1,u:'개',l:'바나나',scale:1},{t:'한 꼬집',l:'셀러리가루부터 시작'}],
+   ing:[{n:'귤',a:2,u:'개'},{n:'바나나',a:1,u:'개'},{n:'찬물 또는 얼음',a:150,u:'ml'},{n:'셀러리가루',t:'한 꼬집부터'}],
+   steps:['믹서 탭과 같이 귤과 바나나를 손질한다.','믹서에 귤, 바나나, 찬물(또는 얼음), 셀러리가루 한 꼬집을 넣는다.','곱게 갈아 맛을 보고, 필요하면 셀러리가루를 조금씩 더한다.'],
+   tips:['셀러리가루는 제품마다 맛과 짠맛이 꽤 달라요. 포장지 권장량을 먼저 확인하세요.','한 번에 많이 넣으면 되돌리기 어려우니 한 꼬집씩 늘려 가며 맞추세요.']}
+ ]},
+ {id:'bakedegg',name:'구운계란',cat:'계란 요리',unit:'회',max:1,tags:'계란 달걀 구운계란 맥반석 찜질방 전기밥솥 압력밥솥 에어프라이어 에프 간식',variants:[
+  {label:'전기밥솥',sub:'소금물 붓고 만능찜, 찜질방 색과 쫀득함',
+   reads:[{t:'70분',l:'만능찜 (없으면 취사 2~3번)',big:1},{t:'200ml',l:'물 (계란 10개 기준)'},{t:'1큰술',l:'굵은소금'}],
+   ing:[{n:'계란',a:10,u:'개'},{n:'물',a:200,u:'ml'},{n:'굵은소금',a:1,u:'큰술'},{n:'키친타월 또는 종이포일',t:'2장'}],
+   steps:['계란을 1시간 전에 꺼내 실온에 둔다.','흐르는 물에 살살 씻는다.','물 200ml에 굵은소금을 넣어 녹인다.','밥솥 내솥에 키친타월이나 종이포일을 깔고 계란을 겹치지 않게 올린다.','소금물을 붓고 뚜껑을 닫는다.','만능찜 70분으로 돌린다. 만능찜이 없으면 취사를 2~3번 반복한다.','꺼내서 찬물에 잠깐 담갔다가 껍질을 깐다.'],
+   tips:['냉장고에서 바로 꺼낸 계란은 온도차로 깨지기 쉬워요. 실온에 두는 게 가장 중요해요.','색을 더 진하고 쫀득하게 원하면 시간을 늘리거나 취사를 한 번 더 하세요.','바닥에 타월이나 종이포일을 까는 건 내솥 코팅 보호용이에요. 자주 만들면 내솥이 상할 수 있어요.','짠 게 싫으면 소금을 반으로 줄이세요.','계란 개수가 달라도 물 양은 크게 바꾸지 않아도 돼요. 바닥에 소금물이 얕게 깔리는 정도면 충분해요.']},
+  {label:'에어프라이어',sub:'낮은 온도부터 올려 가며 30분',
+   reads:[{t:'30분',l:'100℃ → 120℃ → 180℃, 10분씩',big:1},{t:'100℃ 10분',l:'1단계, 깨짐 방지'},{t:'180℃ 10분',l:'마지막 단계'}],
+   ing:[{n:'계란 (실온)',t:'바스켓에 겹치지 않을 만큼'},{n:'종이포일',t:'1~2장'}],
+   steps:['계란을 1시간 전에 꺼내 실온에 둔다.','흐르는 물에 살살 씻고 물기를 닦는다.','바스켓에 종이포일을 깔고 계란을 겹치지 않게 놓는다.','100℃에서 10분 굽는다.','120℃로 올려 10분 굽는다.','180℃로 올려 10분 굽는다.','꺼내서 찬물에 담갔다가 껍질을 깐다.'],
+   tips:['처음부터 높은 온도로 구우면 껍질이 터지기 쉬워요. 꼭 낮은 온도부터 시작하세요.','에어프라이어는 밥솥보다 색이 연하게 나와요. 더 진하게 원하면 130℃로 30분, 뒤집어서 30분 더 굽는 방법도 있어요.','계란이 아주 뜨거우니 집게로 꺼내세요.','기계마다 화력이 달라요. 처음 한 번은 1~2개 까 보고 내 메모에 시간을 적어 두세요.']},
+  {label:'에프 갈색 쫀득',sub:'130℃에서 1시간, 찜질방 계란처럼',
+   reads:[{t:'130℃',l:'처음부터 끝까지 같은 온도',big:1},{t:'60분',l:'30분 굽고 뒤집어 30분 더'},{t:'1시간',l:'끝난 뒤 안에 두기'}],
+   ing:[{n:'계란 (실온)',t:'바스켓에 겹치지 않을 만큼'},{n:'소금',t:'2꼬집'},{n:'종이포일',t:'1~2장'}],
+   steps:['계란을 1시간 전에 꺼내 실온에 둔다.','흐르는 물에 살살 씻는다. 물기는 닦지 않는다.','바스켓에 종이포일을 깔고 계란을 겹치지 않게 놓는다.','젖은 계란 위에 소금을 골고루 뿌린다.','130℃에서 30분 굽는다.','계란을 하나씩 뒤집고 130℃에서 30분 더 굽는다.','끝나면 바로 꺼내지 말고 에어프라이어 안에 1시간 이상 둔다.'],
+   tips:['저온으로 오래 굽는 방식이라 따로 낮은 온도 단계를 거치지 않아도 돼요.','소금은 물기가 남아 있을 때 뿌려야 잘 붙어요.','끝난 뒤 안에 두면 남은 열로 더 쫀득해져요.','색이 연하면 다음에는 10~20분 더 구워 보고, 맞는 시간을 내 메모에 적어 두세요.']}
+ ]}
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* 메모는 방문자 각자의 브라우저 localStorage에 저장됩니다(서버 없음).
+   같은 주소(예: 아이디.github.io)의 다른 사이트와 섞이지 않도록 키 앞에 'uri-recipe:'를 붙입니다. */
+const KEY='uri-recipe:';
+const store={get(k){try{return localStorage.getItem(KEY+k)}catch(e){return null}},set(k,v){try{localStorage.setItem(KEY+k,v)}catch(e){}}};
+const frac={.25:'1/4',.5:'1/2',.75:'3/4'};
+const fmt=x=>{x=Math.round(x*100)/100;const w=Math.floor(x),f=Math.round((x-w)*100)/100;if(!f)return String(w);const fs=frac[f];if(!fs)return String(x);return w?w+' '+fs:fs};
+let cur=null,vi=0,n=1,q='',done=new Set();
+const rec=()=>R.find(r=>r.id===cur)||R[0];
+const CATS=['계란 요리','면','간식','음료'];
+const match=r=>!q||(r.name+' '+r.cat+' '+r.tags+' '+r.variants.map(v=>v.label).join(' ')).includes(q);
+function home(){
+  document.title='우리집 레시피';
+  const list=R.filter(match);
+  const cats=[...new Set([...CATS,...R.map(r=>r.cat)])];
+  $('#view').innerHTML=list.length?cats.map(c=>{const g=list.filter(r=>r.cat===c);return g.length?`<section class="group"><h2 class="gh">${esc(c)} <small>${g.length}</small></h2><div class="list">${g.map(r=>`<button class="item" data-id="${r.id}"><b>${esc(r.name)}</b><span>${esc(r.variants.map(v=>v.label).join(' · '))}</span></button>`).join('')}</div></section>`:''}).join(''):'<p class="empty">검색 결과가 없어요</p>';
+}
+function view(flash){
+  const r=rec(),v=r.variants[vi]||r.variants[0];
+  document.title=r.name+' · 우리집 레시피';
+  const reads=v.reads.map(d=>`<div class="read${d.big?' big':''}"><b>${d.v!=null?fmt(d.scale?d.v*n:d.v)+'<small>'+esc(d.u)+'</small>':esc(d.t)}</b><span>${esc(d.l)}${d.scale&&n>1?' × '+n:''}</span></div>`).join('');
+  const ing=v.ing.map(i=>`<li><span>${esc(i.n)}</span><em>${i.t?esc(i.t):fmt(i.a*n)+' '+esc(i.u)}</em></li>`).join('');
+  const steps=v.steps.map((s,k)=>`<li><button class="step${done.has(k)?' done':''}" data-k="${k}" aria-pressed="${done.has(k)}"><i>${k+1}</i><span>${esc(s)}</span></button></li>`).join('');
+  const tips=v.tips.map(t=>`<li>${esc(t)}</li>`).join('');
+  const memo=store.get('memo:'+r.id)||'';
+  $('#view').innerHTML=`<button class="back" data-home>← 전체 레시피</button>
+  <div class="top"><div><h2>${esc(r.name)}</h2><p class="sub">${esc(v.sub)}</p></div>
+  ${r.variants.length>1?`<div class="vtabs" role="group" aria-label="조리 방식">${r.variants.map((x,k)=>`<button class="vt" data-v="${k}" aria-pressed="${k===vi}">${esc(x.label)}</button>`).join('')}</div>`:''}</div>
+  <div class="grid">
+    <section class="panel" aria-label="핵심 숫자">
+      ${(r.max||4)>1?`<div class="count"><span>몇 ${r.unit==='개'?'개':'인분'}?</span><div class="stepper"><button class="btn" id="minus" aria-label="줄이기" ${n<=1?'disabled':''}>−</button><span class="n" aria-live="polite">${n}${r.unit}</span><button class="btn" id="plus" aria-label="늘리기" ${n>=(r.max||4)?'disabled':''}>+</button></div></div>`:`<div class="count"><span>기계 1회 분량 기준</span></div>`}
+      <div class="reads">${reads}</div>
+    </section>
+    <section class="card"><h3>재료 (${n}${r.unit})</h3><ul class="ing">${ing}</ul></section>
+  </div>
+  <div class="lower">
+    <section class="card"><h3>순서</h3><ol class="steps">${steps}</ol><p class="hint"><span>단계를 누르면 완료 표시가 돼요</span><button id="reset">처음부터</button></p></section>
+    <div class="side">
+      <section class="card"><h3>팁</h3><ul class="tips">${tips}</ul></section>
+      <section class="card"><h3>내 메모</h3><textarea id="memo" placeholder="예: 우리 집 에프는 17분이 딱 좋음">${esc(memo)}</textarea></section>
+    </div>
+  </div>`;
+}
+function go(id){if(!R.some(r=>r.id===id)){cur=null;home();scrollTo(0,0);return}if(id!==cur){cur=id;vi=0;n=1;done=new Set()}view();scrollTo(0,0);}
+const nav=id=>{if(location.hash.slice(1)===id)go(id);else location.hash=id};
+$('#home').addEventListener('click',()=>{q='';$('#q').value='';nav('')});
+$('#q').addEventListener('input',e=>{q=e.target.value.trim();if(cur)nav('');else home()});
+$('#view').addEventListener('click',e=>{
+  const t=e.target;
+  const it=t.closest('.item');if(it){nav(it.dataset.id);return}
+  if(t.closest('[data-home]')){nav('');return}
+  if(t.closest('#plus')){n=Math.min(rec().max||4,n+1);view(1);return}
+  if(t.closest('#minus')){n=Math.max(1,n-1);view(1);return}
+  const vt=t.closest('.vt');if(vt){vi=+vt.dataset.v;done=new Set();view();return}
+  const st=t.closest('.step');if(st){const k=+st.dataset.k;done.has(k)?done.delete(k):done.add(k);view();return}
+  if(t.closest('#reset')){done=new Set();view()}
+});
+$('#view').addEventListener('input',e=>{if(e.target.id==='memo')store.set('memo:'+cur,e.target.value)});
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+go(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
