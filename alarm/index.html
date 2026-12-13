@@ -121,7 +121,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;margin
 </div></div>
 
 <div class="sheet" id="ring"><div class="card">
- <div id="ringTime"></div><p>일어날 시간이에요</p>
+ <div id="ringTime"></div><p>일어날 시간이에요</p><p id="ringWarn" style="display:none;font-size:22px">소리가 막혔어요. 화면을 한 번 눌러 주세요.</p>
  <div class="row"><button id="snoozeBtn">5분 뒤 다시</button><button id="stopBtn">끄기</button></div>
 </div></div>
 
@@ -130,7 +130,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;margin
  <ul>
   <li><b>화면을 켜 둔 채로 두세요.</b> 아이패드가 잠기거나 다른 앱으로 넘어가면 알람이 울리지 않아요.</li>
   <li><b>자동 잠금 끄기:</b> 설정 → 디스플레이 및 밝기(또는 일반) → 자동 잠금 → ‘안 함’.</li>
-  <li><b>충전기를 꽂아 두고, 소리 크기를 올려 두세요.</b></li>
+  <li><b>충전기를 꽂아 두고, 소리 크기를 올려 두세요.</b> 옆에 무음 스위치가 있는 아이패드는 무음이 꺼져 있는지도 봐 주세요. 처음 한 번은 ‘소리 미리 듣기’로 확인해 주세요.</li>
   <li><b>알람은 컴퓨터에서 맞춰도 돼요.</b> 받은 연결 주소로 열면 어느 기기에서 바꿔도 1분 안에 서로 맞춰져요.</li>
   <li><b>홈 화면에 추가하면 꽉 찬 화면으로 열려요:</b> 사파리 공유 버튼 → ‘홈 화면에 추가’.</li>
  </ul>
@@ -139,7 +139,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;margin
 
 <div class="sheet show" id="start"><div class="card">
  <p class="big">화면을 한 번 눌러 주세요</p>
- <p>그래야 알람 소리가 나요.</p>
+ <p>그래야 알람 소리가 나요. 아이패드를 다시 켜거나 이 화면을 새로 열면 한 번 더 눌러 주세요.</p>
 </div></div>
 
 <script>
@@ -181,19 +181,32 @@ function changed(){state.t=new Date().getTime();store();renderList();tick();publ
 function put(a){var f=false;each(state.alarms,function(x,i){if(x.id===a.id){state.alarms[i]=a;f=true}});if(!f)state.alarms.push(a);changed()}
 function del(id){var n=[];each(state.alarms,function(x){if(x.id!==id)n.push(x)});state.alarms=n;changed()}
 
-/* 소리 */
-var ctx=null,beepTimer=null,ringStart=0;
-function unlock(){try{if(!ctx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();
- var o=ctx.createOscillator(),g=ctx.createGain();g.gain.value=0.0001;o.connect(g);g.connect(ctx.destination);o.start?o.start(0):o.noteOn(0)}
- if(ctx.state&&ctx.state!=='running'&&ctx.resume)ctx.resume()}catch(e){}}
-function beep(t,f,len,vol){var o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.setValueAtTime(vol,t+len-.05);g.gain.linearRampToValueAtTime(0,t+len);
- o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+len+.02)}
-function pattern(){if(!ctx)return;try{if(ctx.state&&ctx.state!=='running'&&ctx.resume)ctx.resume();
- var sec=(new Date().getTime()-ringStart)/1000,vol=Math.min(.9,.25+sec/60),t=ctx.currentTime+.05;
- each([0,.25,.5,.75],function(d){beep(t+d,880,.16,vol)})}catch(e){}}
-function startSound(){unlock();ringStart=new Date().getTime();pattern();clearInterval(beepTimer);beepTimer=setInterval(pattern,1500)}
-function stopSound(){clearInterval(beepTimer);beepTimer=null}
+/* 소리: 소리 파일을 페이지 안에서 만들어 두고, 첫 터치 때 한 번 재생해 잠금을 풀어 둔 같은 오디오를 계속 다시 씀 */
+function makeWav(){var rate=22050,len=Math.floor(rate*1.5),bytes=44+len,buf=[],i;
+ function s32(v){buf.push(String.fromCharCode(v&255,(v>>8)&255,(v>>16)&255,(v>>24)&255))}
+ function s16(v){buf.push(String.fromCharCode(v&255,(v>>8)&255))}
+ buf.push('RIFF');s32(bytes-8);buf.push('WAVEfmt ');s32(16);s16(1);s16(1);s32(rate);s32(rate);s16(1);s16(8);buf.push('data');s32(len);
+ var starts=[0,.25,.5,.75],dur=.16,out=[];
+ for(i=0;i<len;i++){var t=i/rate,v=0;for(var j=0;j<4;j++){var d=t-starts[j];if(d>=0&&d<dur){var env=Math.min(1,d/.01,(dur-d)/.01);v=Math.sin(2*Math.PI*880*t)*.95*env}}
+  out.push(String.fromCharCode(Math.round(128+v*127)))}
+ return 'data:audio/wav;base64,'+btoa(buf.join('')+out.join(''))}
+var snd=new Audio();snd.src=makeWav();snd.loop=true;snd.preload='auto';try{snd.load()}catch(e){}
+var unlocked=false,playing=false,beepTimer=null,testTimer=null;
+function tryPlay(onFail){try{var r=snd.play();if(r&&r.then)r.then(null,function(){onFail&&onFail()})}catch(e){onFail&&onFail()}}
+function unlock(){if(unlocked&&!snd.paused)return;
+ if(playing)return;
+ snd.muted=true;tryPlay(function(){unlocked=false});
+ setTimeout(function(){if(!playing){try{snd.pause();snd.currentTime=0}catch(e){}snd.muted=false}},250);
+ unlocked=true;hideBlock()}
+function startSound(){playing=true;snd.muted=false;try{snd.currentTime=0}catch(e){}
+ tryPlay(function(){showBlock()})}
+function stopSound(){playing=false;try{snd.pause();snd.currentTime=0}catch(e){}}
+function showBlock(){$('ringWarn').style.display='block'}
+function hideBlock(){$('ringWarn').style.display='none'}
+/* 10분마다 소리 잠금이 풀려 있는지 소리 없이 확인 → 막혔으면 '한 번 눌러 주세요' 다시 표시 */
+setInterval(function(){if(playing)return;snd.muted=true;
+ try{var r=snd.play();if(r&&r.then)r.then(function(){setTimeout(function(){if(!playing){snd.pause();snd.muted=false}},200)},function(){snd.muted=false;unlocked=false;$('start').className='sheet show'});
+  else setTimeout(function(){if(!playing){snd.pause();snd.muted=false}},200)}catch(e){snd.muted=false}},600000);
 
 /* 화면 꺼짐 방지(되는 기기만) */
 var lock=null;
@@ -292,13 +305,15 @@ $('delBtn').onclick=function(){if(editing)del(editing.id);$('setSheet').classNam
 $('helpOpen').onclick=function(){$('helpBox').className='sheet show'};
 $('helpClose').onclick=function(){$('helpBox').className='sheet'};
 var testing=false;
-$('testBtn').onclick=function(){unlock();if(testing){stopSound();testing=false;$('testBtn').textContent='소리 미리 듣기';return}
- testing=true;$('testBtn').textContent='소리 멈추기';ringStart=new Date().getTime();pattern();beepTimer=setInterval(pattern,1500);
- setTimeout(function(){if(testing){stopSound();testing=false;$('testBtn').textContent='소리 미리 듣기'}},6000)};
+$('testBtn').onclick=function(){if(testing){stopSound();testing=false;$('testBtn').textContent='소리 미리 듣기';return}
+ testing=true;$('testBtn').textContent='소리 멈추기';startSound();
+ setTimeout(function(){if(testing){stopSound();testing=false;$('testBtn').textContent='소리 미리 듣기'}},4500)};
 
 /* 시작 */
 $('start').onclick=function(){unlock();keepAwake();$('start').className='sheet'};
-document.addEventListener('touchstart',function(){unlock()},false);
+$('ring').addEventListener('touchend',function(){if(playing&&snd.paused){tryPlay();hideBlock()}},false);
+document.addEventListener('touchend',function(){if(!playing)unlock()},false);
+document.addEventListener('click',function(){if(!playing)unlock()},false);
 
 if(!TOPIC)setSync('이 기기에만 저장돼요. 받은 연결 주소로 열면 다른 기기와 맞춰져요.',1);
 layout();tick();setInterval(tick,500);
