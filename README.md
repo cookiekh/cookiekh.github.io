@@ -7,6 +7,7 @@
 | 홈트 코치 | /hometrain/ | 별도 저장소 cookiekh/hometrain (docs/) |
 | 우리집 레시피 | /recipe/ | 이 저장소 recipe/ |
 | Word Bee | /word-bee/ | 별도 저장소 cookiekh/word-bee (docs/) |
+| 탁상 알람 시계 | claude.ai 비공개 artifact (본인만 열림) | Claude 계정 저장으로 PC↔아이패드 동기화라 여기 파일 없음 |
 
 ## 새 앱 붙이는 법
 1. 이 저장소에 앱 이름으로 폴더를 만들고(예: `budget/`) 그 안에 `index.html` 등 파일을 넣는다.

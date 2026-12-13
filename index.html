@@ -36,7 +36,7 @@
 <main>
   <span class="eyebrow">직접 만들어 쓰는 중</span>
   <h1>필요한 건 그냥<br>만들어서 씁니다.</h1>
-  <p class="lead">운동할 때, 밥할 때, 아이 공부 봐줄 때 쓰려고 하나씩 만든 앱들입니다.</p>
+  <p class="lead">운동할 때, 밥할 때, 아이 공부 봐줄 때, 아침에 일어날 때 쓰려고 하나씩 만든 앱들입니다.</p>
   <p class="count">지금 <b id="n">0</b>개, 계속 늘어나는 중.</p>
   <div class="grid" id="grid"></div>
   <footer>모든 앱은 내 폰·컴퓨터에만 기록을 저장합니다. 서버로 보내는 정보는 없습니다.</footer>
@@ -52,6 +52,8 @@ const APPS = [
     icon:'🍳', color:'#fff1c7', url:'/recipe/', tags:['요리','메모'] },
   { name:'Word Bee', desc:'아이 영어단어 연습. 교재 단원별로 듣고, 맞히고, 틀린 것만 다시.',
     icon:'🐝', color:'#ffe9b8', url:'/word-bee/', tags:['영어','아이용'] },
+  { name:'탁상 알람 시계', desc:'안 쓰는 아이패드를 큰 시계로. 알람은 컴퓨터에서 맞추면 아이패드에 바로 반영돼요.',
+    icon:'⏰', color:'#e4e4e4', url:'https://claude.ai/artifact/4hAKZFMU6mmNWCjb1JCbUU', tags:['시계','알람','본인 전용'] },
 ];
 
 const grid = document.getElementById('grid');
