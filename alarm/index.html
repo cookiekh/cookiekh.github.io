@@ -9,6 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="알람시계">
 <meta name="theme-color" content="#000000">
 <link href="https://fonts.googleapis.com/css?family=Oswald:500&display=swap" rel="stylesheet">
@@ -21,6 +22,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;margin
 #top{position:absolute;top:20px;left:28px;right:28px}
 #date{font-size:24px;color:#9a9a9a}
 #sync{font-size:14px;color:#9a9a9a}
+#fsBtn{position:absolute;top:0;right:120px;border:1px solid #2a2a2a;border-radius:22px;padding:8px 18px;color:#9a9a9a;font-size:16px}
 #helpOpen{position:absolute;top:0;right:0;border:1px solid #2a2a2a;border-radius:22px;padding:8px 18px;color:#9a9a9a;font-size:16px}
 #clock{position:absolute;left:0;right:0;top:50%;text-align:center}
 #ampm{font-size:24px;color:#8a8a8a;text-align:left;display:inline-block}
@@ -95,10 +97,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;margin
 </head>
 <body>
 <div id="app">
- <div id="top"><div id="date"></div><div id="sync"></div><button id="helpOpen">사용 안내</button></div>
+ <div id="top"><div id="date"></div><div id="sync"></div><button id="fsBtn" style="display:none">전체화면</button><button id="helpOpen">사용 안내</button></div>
  <div id="clock"><div id="ampmWrap"><span id="ampm"></span></div><div id="flip"><div class="fc" id="fH"></div><span class="sep">:</span><div class="fc" id="fM"></div><span class="sep">:</span><div class="fc" id="fS"></div></div></div>
- <button id="updBtn" style="display:none;position:absolute;top:70px;left:50%;margin-left:-170px;width:340px;background:#e8e8e8;color:#000;border-radius:22px;padding:12px 16px;font-size:18px;z-index:2">새 버전이 있어요 · 눌러서 바꾸기</button>
- <div id="bottom"><button id="alarmBtn" class="off"><span id="alarmText">알람 꺼짐</span><small id="alarmSub">눌러서 알람 맞추기</small></button></div>
+  <div id="bottom"><button id="alarmBtn" class="off"><span id="alarmText">알람 꺼짐</span><small id="alarmSub">눌러서 알람 맞추기</small></button></div>
 </div>
 
 <div class="sheet" id="listSheet"><div class="card">
@@ -135,7 +136,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;margin
   <li><b>화면은 이 시계가 알아서 안 꺼지게 해요.</b> 그래도 혹시 꺼진다면 설정 → 디스플레이 및 밝기(또는 일반) → 자동 잠금 → ‘안 함’으로 바꿔 주세요.</li>
   <li><b>충전기를 꽂아 두고, 소리 크기를 올려 두세요.</b> 옆에 무음 스위치가 있는 아이패드는 무음이 꺼져 있는지도 봐 주세요. 처음 한 번은 ‘소리 미리 듣기’로 확인해 주세요.</li>
   <li><b>알람은 컴퓨터에서 맞춰도 돼요.</b> 받은 연결 주소로 열면 어느 기기에서 바꿔도 1분 안에 서로 맞춰져요.</li>
-  <li><b>꽉 찬 화면으로 쓰려면:</b> 사파리에서 이 시계를 연 채로 공유 버튼(네모에 위쪽 화살표) → ‘홈 화면에 추가’ → 홈 화면에 생긴 ‘알람시계’ 아이콘으로 여세요. 사파리 안에서는 주소창을 숨길 수 없어요.</li>
+  <li><b>삼성 인터넷·크롬·컴퓨터:</b> 처음 화면을 누르면 전체화면이 되고, 풀리면 위의 ‘전체화면’ 버튼을 누르세요.</li>
+  <li><b>아이패드에서 꽉 찬 화면으로 쓰려면:</b> 사파리에서 이 시계를 연 채로 공유 버튼(네모에 위쪽 화살표) → ‘홈 화면에 추가’ → 홈 화면에 생긴 ‘알람시계’ 아이콘으로 여세요. 사파리 안에서는 주소창을 숨길 수 없어요.</li>
  </ul>
  <div class="row"><button class="ghost" id="testBtn">소리 미리 듣기</button><button class="primary" id="helpClose">알겠어요</button></div>
 </div></div>
@@ -346,17 +348,32 @@ $('testBtn').onclick=function(){if(testing){stopSound();testing=false;$('testBtn
  setTimeout(function(){if(testing){stopSound();testing=false;$('testBtn').textContent='소리 미리 듣기';playVid()}},4500)};
 
 /* 시작 */
-$('start').onclick=function(){unlock();keepAwake();$('start').className='sheet'};
+$('start').onclick=function(){goFull();vid.muted=false;unlock();keepAwake();$('start').className='sheet'};
 $('ring').addEventListener('touchend',function(){if(playing&&snd.paused){tryPlay();hideBlock()}},false);
 document.addEventListener('touchend',function(){if(!playing){unlock();if(vid.paused)keepAwake()}},false);
 document.addEventListener('click',function(){if(!playing)unlock()},false);
 
-/* 새 버전 확인: 10분마다 version.txt를 보고, 다르면 버튼만 띄움(알람 울리는 중엔 안 띄움) */
-var VERSION='2026-12-13d';
+/* 새 버전 확인: 10분마다 version.txt를 보고, 다르면 안전할 때만 저절로 새로고침
+   안전할 때 = 낮 10시~저녁 8시, 알람이 울리거나 미뤄진 중이 아니고, 3시간 안에 울릴 알람이 없을 때 */
+var VERSION='2026-12-13f';
+function safeToReload(){var h=new Date().getHours();if(h<10||h>=20||ringing||snoozeAt||testing)return false;
+ for(var i=0;i<state.alarms.length;i++){var a=state.alarms[i];if(a.on&&minsUntil(a.h,a.m,a.days)<180)return false}return true}
 function checkVer(){xhr('GET','version.txt?t='+new Date().getTime(),null,function(t){t=(t||'').replace(/\s/g,'');
- if(t&&t!==VERSION&&!ringing){$('updBtn').style.display='block';$('updBtn').setAttribute('data-v',t)}})}
-$('updBtn').onclick=function(){if(ringing)return;location.href=location.pathname+'?v='+encodeURIComponent(this.getAttribute('data-v')||'')+location.hash};
+ if(t&&t!==VERSION&&safeToReload())location.replace(location.pathname+'?v='+encodeURIComponent(t)+'&auto=1'+location.hash)})}
 setTimeout(checkVer,20000);setInterval(checkVer,600000);
+/* 저절로 새로고침된 뒤: 소리 없는 영상은 터치 없이도 틀어 보기(되는 기기만), 그리고 '한 번 눌러 주세요' 화면을 띄워 둠 */
+if(/[?&]auto=1/.test(location.search)){awakeOn=true;vid.muted=true;try{var r0=vid.play();if(r0&&r0.then)r0.then(null,function(){})}catch(e){}}
+
+/* 전체화면: 되는 브라우저(삼성 인터넷·크롬·PC 등)는 첫 터치나 '전체화면' 버튼으로 들어감 */
+var de=document.documentElement;
+function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement||document.webkitCurrentFullScreenElement||null}
+function canFs(){return !!(de.requestFullscreen||de.webkitRequestFullscreen||de.webkitRequestFullScreen)}
+var standalone=(window.navigator.standalone===true)||(window.matchMedia&&window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches);
+function goFull(){if(standalone||fsEl()||!canFs())return;try{var r=de.requestFullscreen?de.requestFullscreen():(de.webkitRequestFullscreen?de.webkitRequestFullscreen():de.webkitRequestFullScreen());if(r&&r.then)r.then(null,function(){})}catch(e){}}
+function drawFs(){$('fsBtn').style.display=(!standalone&&canFs()&&!fsEl())?'block':'none';setTimeout(layout,200)}
+$('fsBtn').onclick=function(){goFull()};
+document.addEventListener('fullscreenchange',drawFs);document.addEventListener('webkitfullscreenchange',drawFs);
+drawFs();
 
 if(!TOPIC)setSync('이 기기에만 저장돼요. 받은 연결 주소로 열면 다른 기기와 맞춰져요.',1);
 layout();tick();setInterval(tick,500);
