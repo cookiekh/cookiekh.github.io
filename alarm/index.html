@@ -129,7 +129,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;margin
  <h2>이렇게 쓰세요</h2>
  <ul>
   <li><b>화면을 켜 둔 채로 두세요.</b> 아이패드가 잠기거나 다른 앱으로 넘어가면 알람이 울리지 않아요.</li>
-  <li><b>자동 잠금 끄기:</b> 설정 → 디스플레이 및 밝기(또는 일반) → 자동 잠금 → ‘안 함’.</li>
+  <li><b>화면은 이 시계가 알아서 안 꺼지게 해요.</b> 그래도 혹시 꺼진다면 설정 → 디스플레이 및 밝기(또는 일반) → 자동 잠금 → ‘안 함’으로 바꿔 주세요.</li>
   <li><b>충전기를 꽂아 두고, 소리 크기를 올려 두세요.</b> 옆에 무음 스위치가 있는 아이패드는 무음이 꺼져 있는지도 봐 주세요. 처음 한 번은 ‘소리 미리 듣기’로 확인해 주세요.</li>
   <li><b>알람은 컴퓨터에서 맞춰도 돼요.</b> 받은 연결 주소로 열면 어느 기기에서 바꿔도 1분 안에 서로 맞춰져요.</li>
   <li><b>홈 화면에 추가하면 꽉 찬 화면으로 열려요:</b> 사파리 공유 버튼 → ‘홈 화면에 추가’.</li>
@@ -139,7 +139,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;margin
 
 <div class="sheet show" id="start"><div class="card">
  <p class="big">화면을 한 번 눌러 주세요</p>
- <p>그래야 알람 소리가 나요. 아이패드를 다시 켜거나 이 화면을 새로 열면 한 번 더 눌러 주세요.</p>
+ <p>그래야 알람 소리가 나고 화면이 꺼지지 않아요. 아이패드를 다시 켜거나 이 화면을 새로 열면 한 번 더 눌러 주세요.</p>
 </div></div>
 
 <script>
@@ -203,14 +203,21 @@ function startSound(){playing=true;snd.muted=false;try{snd.currentTime=0}catch(e
 function stopSound(){playing=false;try{snd.pause();snd.currentTime=0}catch(e){}}
 function showBlock(){$('ringWarn').style.display='block'}
 function hideBlock(){$('ringWarn').style.display='none'}
-/* 10분마다 소리 잠금이 풀려 있는지 소리 없이 확인 → 막혔으면 '한 번 눌러 주세요' 다시 표시 */
-setInterval(function(){if(playing)return;snd.muted=true;
- try{var r=snd.play();if(r&&r.then)r.then(function(){setTimeout(function(){if(!playing){snd.pause();snd.muted=false}},200)},function(){snd.muted=false;unlocked=false;$('start').className='sheet show'});
-  else setTimeout(function(){if(!playing){snd.pause();snd.muted=false}},200)}catch(e){snd.muted=false}},600000);
-
-/* 화면 꺼짐 방지(되는 기기만) */
-var lock=null;
-function keepAwake(){try{if(navigator.wakeLock&&!lock)navigator.wakeLock.request('screen').then(function(l){lock=l;l.addEventListener('release',function(){lock=null})},function(){})}catch(e){}}
+/* 화면 꺼짐 방지: 새 기기는 Wake Lock, 옛 기기는 소리 없는 작은 영상을 계속 반복 재생 */
+var lock=null,awakeOn=false;
+var vid=document.createElement('video');
+vid.setAttribute('playsinline','');vid.setAttribute('webkit-playsinline','');vid.setAttribute('title','시계');
+vid.loop=true;vid.preload='auto';vid.src='nosleep.mp4';
+vid.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0.01;pointer-events:none';
+document.body.appendChild(vid);
+function playVid(onFail){if(playing)return;try{var r=vid.play();if(r&&r.then)r.then(null,function(){onFail&&onFail()})}catch(e){onFail&&onFail()}}
+function keepAwake(){awakeOn=true;
+ try{if(navigator.wakeLock&&!lock)navigator.wakeLock.request('screen').then(function(l){lock=l;l.addEventListener('release',function(){lock=null})},function(){})}catch(e){}
+ playVid()}
+/* 15초마다 확인: 영상이 멈췄으면 다시 틀고, 안 되면 '한 번 눌러 주세요' 표시 */
+setInterval(function(){if(!awakeOn||playing||document.hidden)return;
+ if(navigator.wakeLock&&!lock){try{navigator.wakeLock.request('screen').then(function(l){lock=l;l.addEventListener('release',function(){lock=null})},function(){})}catch(e){}}
+ if(vid.paused&&!vid.error)playVid(function(){if(!lock){awakeOn=false;$('start').className='sheet show'}})},15000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden){keepAwake();unlock();tick();poll()}});
 
 /* 플립 카드 */
@@ -261,8 +268,8 @@ function ring(d){ringing=true;$('snoozeBtn').style.display=ringSnz?'':'none';$('
  $('ringTime').textContent=(d.getHours()%12||12)+':'+pad(d.getMinutes());$('ring').className='sheet show';startSound();
  setTimeout(function(){if(ringing)stopRing()},15*60000)}
 function stopRing(){ringing=false;stopSound();$('ring').className='sheet';drawAlarm()}
-$('stopBtn').onclick=function(){snoozeAt=null;stopRing()};
-$('snoozeBtn').onclick=function(){snoozeAt=new Date(new Date().getTime()+(ringSnz||5)*60000);snoozeAt.setSeconds(0,0);stopRing()};
+$('stopBtn').onclick=function(){snoozeAt=null;stopRing();playVid()};
+$('snoozeBtn').onclick=function(){snoozeAt=new Date(new Date().getTime()+(ringSnz||5)*60000);snoozeAt.setSeconds(0,0);stopRing();playVid()};
 
 /* 목록 */
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
@@ -305,14 +312,14 @@ $('delBtn').onclick=function(){if(editing)del(editing.id);$('setSheet').classNam
 $('helpOpen').onclick=function(){$('helpBox').className='sheet show'};
 $('helpClose').onclick=function(){$('helpBox').className='sheet'};
 var testing=false;
-$('testBtn').onclick=function(){if(testing){stopSound();testing=false;$('testBtn').textContent='소리 미리 듣기';return}
+$('testBtn').onclick=function(){if(testing){stopSound();testing=false;$('testBtn').textContent='소리 미리 듣기';playVid();return}
  testing=true;$('testBtn').textContent='소리 멈추기';startSound();
- setTimeout(function(){if(testing){stopSound();testing=false;$('testBtn').textContent='소리 미리 듣기'}},4500)};
+ setTimeout(function(){if(testing){stopSound();testing=false;$('testBtn').textContent='소리 미리 듣기';playVid()}},4500)};
 
 /* 시작 */
 $('start').onclick=function(){unlock();keepAwake();$('start').className='sheet'};
 $('ring').addEventListener('touchend',function(){if(playing&&snd.paused){tryPlay();hideBlock()}},false);
-document.addEventListener('touchend',function(){if(!playing)unlock()},false);
+document.addEventListener('touchend',function(){if(!playing){unlock();if(vid.paused)keepAwake()}},false);
 document.addEventListener('click',function(){if(!playing)unlock()},false);
 
 if(!TOPIC)setSync('이 기기에만 저장돼요. 받은 연결 주소로 열면 다른 기기와 맞춰져요.',1);
