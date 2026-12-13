@@ -355,7 +355,7 @@ document.addEventListener('click',function(){if(!playing)unlock()},false);
 
 /* 새 버전 확인: 10분마다 version.txt를 보고, 다르면 안전할 때만 저절로 새로고침
    안전할 때 = 낮 10시~저녁 8시, 알람이 울리거나 미뤄진 중이 아니고, 3시간 안에 울릴 알람이 없을 때 */
-var VERSION='2026-12-13f';
+var VERSION='2026-12-13g';
 function safeToReload(){var h=new Date().getHours();if(h<10||h>=20||ringing||snoozeAt||testing)return false;
  for(var i=0;i<state.alarms.length;i++){var a=state.alarms[i];if(a.on&&minsUntil(a.h,a.m,a.days)<180)return false}return true}
 function checkVer(){xhr('GET','version.txt?t='+new Date().getTime(),null,function(t){t=(t||'').replace(/\s/g,'');
@@ -375,7 +375,7 @@ $('fsBtn').onclick=function(){goFull()};
 document.addEventListener('fullscreenchange',drawFs);document.addEventListener('webkitfullscreenchange',drawFs);
 drawFs();
 
-if(!TOPIC)setSync('이 기기에만 저장돼요. 받은 연결 주소로 열면 다른 기기와 맞춰져요.',1);
+if(!TOPIC)setSync('아직 다른 기기와 연결 안 됨 · 연결 주소로 한 번 열어 주세요',1);
 layout();tick();setInterval(tick,500);
 poll();setInterval(poll,30000);
 })();
