@@ -7,75 +7,70 @@
 <meta name="description" content="Sohn's APPs. 홈 트레이닝, 가족 레시피, 영어단어, 탁상 시계.">
 <meta property="og:title" content="Sohn's APPs">
 <meta property="og:description" content="홈 트레이닝 · 가족 레시피 · 영어단어 · 탁상 시계">
-<meta name="theme-color" content="#0b0b0c">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0b0c'/%3E%3Ctext x='50' y='70' font-family='Georgia,serif' font-size='60' fill='%23c9a46a' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500&display=swap">
+<meta name="theme-color" content="#f6f1e7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231f5c57'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle'%3E%F0%9F%9B%A0%3C/text%3E%3C/svg%3E">
 <style>
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}
-body{background:#0b0b0c;color:#f2efe9}
-.wrap{max-width:1080px;margin:0 auto;padding:72px 28px 56px}
-.top{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#8a857c}
-h1{font-family:"Noto Serif KR",serif;font-weight:500;font-size:64px;line-height:1.15;letter-spacing:-.03em;margin:80px 0 18px}
-h1 em{font-style:normal;color:#c9a46a}
-.lead{font-size:13px;letter-spacing:.28em;color:#8a857c;margin:0 0 80px}
-.row{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:30px 4px;border-top:1px solid #26262a;-webkit-transition:padding .35s,background .35s;transition:padding .35s,background .35s}
-.list .row:last-child{border-bottom:1px solid #26262a}
-.no{width:72px;font-size:13px;color:#6f6a62;letter-spacing:.1em}
-.ic{width:44px;height:44px;color:#c9a46a;margin-right:28px;-webkit-flex:none;flex:none}
-.nm{-webkit-flex:1;flex:1}.nm b{display:block;font-family:"Noto Serif KR",serif;font-weight:500;font-size:30px;letter-spacing:-.02em}
-.nm span{font-size:15px;color:#8f8a81}
-.tag{font-size:12px;letter-spacing:.12em;color:#8a857c;border:1px solid #34343a;border-radius:99px;padding:6px 14px;margin-left:20px}
-.ar{font-size:26px;color:#4a4740;margin-left:24px;-webkit-transition:-webkit-transform .35s,color .35s;transition:transform .35s,color .35s}
-a.row:hover{padding-left:20px;background:#121214}a.row:hover .ar{color:#c9a46a;-webkit-transform:translateX(6px);transform:translateX(6px)}
-.next{opacity:.45}
-.foot{margin-top:56px;font-size:12px;color:#5f5b54;letter-spacing:.04em;line-height:1.7}
-@media(max-width:640px){h1{font-size:40px;margin-top:48px}.no{display:none}.nm b{font-size:22px}.tag{display:none}.ic{width:34px;height:34px;margin-right:18px}.lead{margin-bottom:48px}}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f6f1e7;color:#1d2421;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+  main{max-width:760px;margin:0 auto;padding:48px 20px 64px}
+  .eyebrow{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.04em;color:#1f5c57;background:#e3ece9;padding:4px 10px;border-radius:999px}
+  h1{font-size:clamp(28px,6vw,40px);line-height:1.25;margin:14px 0 10px;letter-spacing:-.02em}
+  .lead{font-size:14px;letter-spacing:.2em;color:#5d6662;margin:0 0 32px}
+  .count{font-size:15px;color:#5d6662;margin:0 0 32px}
+  .count b{color:#1f5c57}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+  /* 오래된 아이패드(구형 사파리) 대비: 격자 대신 줄바꿈 배치 */
+  .grid{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:-8px}
+  .grid>.card{width:46%;margin:8px;-webkit-flex:1 1 220px;flex:1 1 220px}
+  @supports (display:grid){.grid{display:grid;margin:0}.grid>.card{width:auto;margin:0}}
+  a.card{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;background:#fffdf8;border:1px solid #e4dccd;border-radius:18px;padding:20px;transition:transform .15s,box-shadow .15s,border-color .15s}
+  a.card:hover,a.card:focus-visible{transform:translateY(-3px);box-shadow:0 10px 24px rgba(31,92,87,.12);border-color:#cfc4ae;outline:none}
+  .icon{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:28px}
+  .card h2{font-size:20px;margin:4px 0 0;letter-spacing:-.01em}
+  .card p{margin:0;color:#5d6662;font-size:15px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+  .tags span{font-size:12px;color:#5d6662;border:1px solid #e4dccd;border-radius:999px;padding:2px 8px}
+  .soon{border-style:dashed;background:transparent;justify-content:center;align-items:center;text-align:center;color:#5d6662;min-height:180px;pointer-events:none}
+  .soon .icon{background:#ece5d6}
+  footer{margin-top:40px;font-size:13px;color:#5d6662;border-top:1px solid #e4dccd;padding-top:16px}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top"><span>Personal Apps</span><span id="vol">Collection</span></div>
-  <h1>Sohn&rsquo;s <em>APPs</em></h1>
+<main>
+  <span class="eyebrow">Personal Apps</span>
+  <h1>Sohn&rsquo;s APPs</h1>
   <p class="lead">TRAINING · RECIPE · WORDS · CLOCK</p>
-  <div class="list" id="list"></div>
-  <p class="foot">모든 기록은 각 기기에 저장. 알람 시계는 기기 간 알람 동기화에 무료 중계 서비스 사용.</p>
-</div>
+  <div class="grid" id="grid"></div>
+  <footer>모든 기록은 각 기기에 저장. 알람 시계는 기기 간 알람 동기화에 무료 중계 서비스 사용.</footer>
+</main>
 <script>
-/* ▼ 새 앱 추가: 아래 APPS 목록에 한 덩어리만 추가하면 됩니다.
-   icon: 아래 ICONS 중 이름 (없으면 'plus')
-   url : 이 저장소 폴더면 '/폴더이름/', 다른 곳이면 전체 주소 */
+/* ▼ 새 앱을 붙이려면 아래 목록에 한 줄(한 덩어리)만 추가하세요.
+   url: 같은 저장소 안 폴더면 '/폴더이름/', 다른 저장소면 그 주소
+   color: 아이콘 배경색 */
 var APPS = [
-  { name:'홈트 코치',     desc:'음성 안내 홈 트레이닝',  icon:'gym',    url:'/hometrain/', tag:'Training' },
-  { name:'우리집 레시피', desc:'가족 레시피 북',          icon:'recipe', url:'/recipe/',    tag:'Recipe' },
-  { name:'Word Bee',      desc:'어린이 영어단어 연습',    icon:'bee',    url:'/word-bee/',  tag:'Words' },
-  { name:'탁상 알람 시계', desc:'아이패드 탁상 시계와 알람', icon:'clock', url:'/alarm/',     tag:'Clock' }
+  { name:'홈트 코치', desc:'음성 안내 홈 트레이닝',
+    icon:'🏋️', color:'#dfe9e6', url:'/hometrain/', tags:['Training'] },
+  { name:'우리집 레시피', desc:'가족 레시피 북',
+    icon:'🍳', color:'#fff1c7', url:'/recipe/', tags:['Recipe'] },
+  { name:'Word Bee', desc:'어린이 영어단어 연습',
+    icon:'🐝', color:'#ffe9b8', url:'/word-bee/', tags:['Words'] },
+  { name:'탁상 알람 시계', desc:'아이패드 탁상 시계와 알람',
+    icon:'⏰', color:'#e4e4e4', url:'/alarm/', tags:['Clock'] }
 ];
-var ICONS = {
-  gym:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 20v8M12 15v18M36 15v18M42 20v8M12 24h24"/></svg>',
-  recipe:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 24h32a16 16 0 0 1-32 0z"/><path d="M18 16c0-3 3-3 3-6M27 16c0-3 3-3 3-6"/></svg>',
-  bee:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 38L22 10h4l10 28M16 28h16"/></svg>',
-  clock:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="24" cy="26" r="15"/><path d="M24 18v8l5 4M10 10l5-4M38 10l-5-4"/></svg>',
-  plus:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M24 14v20M14 24h20"/></svg>'
-};
-(function(){
-  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-  function pad(n){ return n < 10 ? '0' + n : '' + n; }
-  var html = '';
-  for (var i = 0; i < APPS.length; i++) {
-    var a = APPS[i];
-    html += '<a class="row" href="' + esc(a.url) + '"><div class="no">' + pad(i + 1) + '</div>' +
-      '<div class="ic">' + (ICONS[a.icon] || ICONS.plus) + '</div>' +
-      '<div class="nm"><b>' + esc(a.name) + '</b><span>' + esc(a.desc) + '</span></div>' +
-      '<div class="tag">' + esc(a.tag) + '</div><div class="ar">&rarr;</div></a>';
-  }
-  html += '<div class="row next"><div class="no">' + pad(APPS.length + 1) + '</div><div class="ic">' + ICONS.plus + '</div>' +
-    '<div class="nm"><b>Next</b><span>준비 중</span></div></div>';
-  document.getElementById('list').innerHTML = html;
-  document.getElementById('vol').innerHTML = 'Vol. ' + pad(APPS.length);
-})();
+
+var grid = document.getElementById('grid');
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+var html = '';
+for (var i = 0; i < APPS.length; i++) {
+  var a = APPS[i], tags = '';
+  for (var j = 0; j < (a.tags || []).length; j++) tags += '<span>' + esc(a.tags[j]) + '</span>';
+  html += '<a class="card" href="' + esc(a.url) + '">' +
+    '<div class="icon" style="background:' + esc(a.color) + '">' + esc(a.icon) + '</div>' +
+    '<h2>' + esc(a.name) + '</h2><p>' + esc(a.desc) + '</p>' +
+    '<div class="tags">' + tags + '</div></a>';
+}
+html += '<div class="card soon" aria-hidden="true"><div class="icon">+</div><p>Next · 준비 중</p></div>';
+grid.innerHTML = html;
 </script>
 </body>
 </html>
